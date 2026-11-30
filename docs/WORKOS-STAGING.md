@@ -1,6 +1,6 @@
 # Authenticated private pilot — operator setup
 
-Status: staging candidate; no live provider configured. Do not disconnect the existing public Nexus tunnel. The first authenticated trial remains diagnostic/public-data-only, never browser or filesystem access.
+Status: staging tenant inspected; CIMD enabled, DCR remains off, confidential first-party OAuth introspection application created. Exact resource indicator, operator test subject, secret provisioning and live token qualification remain pending. Do not disconnect the existing public Nexus tunnel. The first authenticated trial remains diagnostic/public-data-only, never browser or filesystem access.
 
 1. Create a WorkOS account and select Staging. See https://workos.com/docs/authkit/environments. Do not upgrade to production or add billing for this trial.
 2. Locate AuthKit and Connect / Configuration. Record the AuthKit issuer (HTTPS origin only). No secret should be sent in chat, placed in Git, or embedded in an extension.
@@ -12,3 +12,9 @@ Status: staging candidate; no live provider configured. Do not disconnect the ex
 The existing provider-independent gateway/session/ticket modules remain unchanged. No browser tool will be registered until independent installation proof, verified caller pairing, WSS lifecycle and extension-local approval all pass. For subsequent companion integration, a dedicated public OAuth client, exact redirect and separate resource/scope will be reviewed; no refresh tokens in the pilot. Do not treat OAuth login as a local execution grant.
 
 References: [OpenAI auth](https://developers.openai.com/plugins/build/auth), [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels), [WorkOS MCP](https://workos.com/docs/authkit/mcp), [WorkOS introspection](https://workos.com/docs/reference/workos-connect/introspection).
+
+## Local HTTP listener
+
+The separate `npm run start:protected` entrypoint binds only to 127.0.0.1 (default 8787). Its operator-controlled environment variables are SMI_MCP_RESOURCE (exact canonical HTTPS /mcp URI), SMI_WORKOS_ISSUER (exact HTTPS AuthKit issuer), SMI_WORKOS_CLIENT_ID (first-party introspection client), SMI_WORKOS_CLIENT_SECRET (enter privately with silent terminal input), SMI_WORKOS_SUBJECT (exact allowlisted staging user ID), optional SMI_HTTP_PORT and optional trusted SMI_NEXUS_ROOT. It accepts only ChatGPT's documented stable CIMD client ID. No credentials in repository, shell history or tunnel profile. Start without Nexus for the first authenticated diagnostic. The local adapter fixes the canonical URI from operator config, never forwarded headers; it accepts only MCP and protected-resource discovery routes, bounds headers, body and connection count, and delegates auth to the existing protected HTTP handler.
+
+The adapter assumes the tunnel can map its canonical /mcp resource and metadata routes to this local origin. Verify that mapping before registering the exact resource indicator. If the canonical URI differs, adapt the route contract rather than guessing. Do not bind to a public interface. Keep the existing stdio tunnel separate. No private data or browser tool is registered. WorkOS Connect consent revocation is distinct from AuthKit login session revocation; do not claim logout alone revokes all Connect authorizations.
