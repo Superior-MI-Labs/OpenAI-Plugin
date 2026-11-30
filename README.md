@@ -28,3 +28,5 @@ For a private ChatGPT trial, follow [the Secure MCP Tunnel runbook](docs/PRIVATE
 The proposed [gateway echo session contract](docs/GATEWAY-PILOT.md) has a transport-independent reference implementation and lifecycle tests. It is not connected to the MCP server or a real extension; no network authentication or local permission grant is implemented.
 
 Gateway admission now enforces exclusive live installation leases and exact verified-binding agreement; credential verification and device pairing remain future integration gates.
+
+Cross-repository qualification imports the real companion session from a reviewed pinned Browser-Extension revision. The test uses a simulated channel and SDK, not a live authenticated browser connection.

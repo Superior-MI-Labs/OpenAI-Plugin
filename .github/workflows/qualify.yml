@@ -27,6 +27,15 @@ jobs:
       - run: node --test tests/nexus-upstream.integration.mjs
         env:
           SMI_NEXUS_ROOT: ${{ github.workspace }}/upstream-nexus
+      - uses: actions/checkout@v4
+        with:
+          repository: Superior-MI-Labs/Browser-Extension
+          ref: 9291fa6cc9d20652459bd8620346ba62181f5155
+          path: upstream-extension
+          persist-credentials: false
+      - run: node --test tests/companion.integration.mjs
+        env:
+          SMI_EXTENSION_ROOT: ${{ github.workspace }}/upstream-extension
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
