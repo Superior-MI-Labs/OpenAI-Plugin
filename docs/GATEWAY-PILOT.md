@@ -1,0 +1,32 @@
+# Gateway echo pilot: session contract v1
+
+Status: agreed direction from extension agent's coordination response (issue #2); gateway-side reference implementation, **proposed wire contract pending joint verification**. No network listener, credentials, actual user authentication, extension grant, or MCP echo tool enabled.
+
+## Decision
+Use registered request-only companion adapter with the existing BridgeClient. Browser Extension retains all local authorization. The gateway must additionally enforce account/installation/session binding and expiration. No gateway registry of grants; a ready projection reflects one locally approved, selected echo target. Do not multiplex principals or automatically reconnect/replay. No transport-specific logic in the session core.
+
+Private development can use a dedicated OpenAI Secure MCP Tunnel to the local public-data MCP server first. That tunnel is not the companion channel and does not establish end-user identity. For browser access, independently verify both the caller and companion installation. For eventual distributed deployment prefer companion-initiated outbound TLS WebSocket to a fixed gateway origin, with authenticated upgrade and explicit pairing; investigate a local native-messaging transport only if it reduces deployment complexity. Do not add a localhost listener or keepalive bypass. Transport authentication, OAuth and pairing require separate review and implementation.
+
+## Handshake and messages
+A future transport verifier supplies a trusted binding {principal, installation, session, expiresAt}, using opaque server-side IDs, never values claimed by a tool or companion frame. One authenticated principal and installation per dedicated channel; prohibit duplicate active leases at the transport admission layer. The same verified actor must be checked on every invocation. Session lifetime is at most 15 minutes and must not exceed the authentication or local approval expiry. A fresh server-generated UUID identifies each channel generation.
+
+All messages are JSON objects with exact fields, version=1, generation and type. Authenticate TLS channel before constructing session. Maximum proposed serialized frame 16 KiB, reject binary, malformed JSON, unknown fields, oversized input and unauthenticated messages before session dispatch.
+
+| Direction | type | Additional fields | Meaning |
+| --- | --- | --- | --- |
+| gateway → companion | offer | expiresAt (Unix ms) | fresh generation and upper deadline; no account or credential data |
+| companion → gateway | ready | bridgeGeneration, target | after explicit client approval, local link and selection of one eligible echo target |
+| gateway → companion | call | id, target, capability (echo), input ({text}), deadline (Unix ms) | one reviewed operation |
+| companion → gateway | result | id, output ({text}) | exact echo result |
+| companion → gateway | error | id, code | denied/unavailable/cancelled/timeout/invalid; no raw provider errors |
+| gateway → companion | cancel | id | cancel the original SDK-generated request via companion mapping |
+| companion → gateway | revoked | none | invalidate the entire pilot lease immediately |
+
+The companion must validate offer generation/expiry, use its own actual BridgeClient registry/links, validate the target and current bridge generation on every call, enforce local approval expiry independently, map each gateway ID to the SDK-generated ID and cancel on deadline. Only signal ready after actual approval and selected linked echo peer. The bridge generation is opaque and must not be confused with the gateway generation. On local unlink, revocation, disconnect, worker restart or lease expiry, emit revoked when possible, close the channel, cancel outstanding SDK calls and drop late results. On gateway close, disconnect the dedicated local runtime port. No retries, no reuse of prior grants. If a link is lost, the entire lease closes; fresh approval and new generation are required.
+
+Gateway uses a fixed echo method (never arbitrary target or capability from the model), validates input/output (1–1000 UTF-16 code units; exact echoed string), one active call, maximum 30 calls per lease, 9s timeout capped by lease expiry. Request IDs are unique server-generated UUIDs. Late, unknown and prior-generation replies cannot settle a new request. Any malformed current-generation frame closes the lease. Transport layer rejects non-current channel identity and closes on auth invalidation. An error is not proof of local cancellation; late responses are discarded regardless.
+
+## Boundary and verification
+The reference core accepts trusted binding objects and an injected send/disconnect interface. It does NOT validate OAuth tokens, establish TLS, create or bind installation identity, enforce transport admission uniqueness, prove extension readiness, or implement a real companion. Unit tests use synthetic peers. No browser tool exposed by the MCP catalog. No network deployment. These boundaries prevent a mock from being mistaken for secure connectivity.
+
+Joint next gate: pin released SDK, exercise handshake and echo over real Chrome/Vivaldi ports, verify approval, cancellation, local revocation, expired lease, cross-account isolation and restart. Choose and threat-model pairing/authentication before implementing network channel. Expose a separately reviewed MCP echo tool only once verified actor context and actual extension grants are available. The tool must disclose its external data transfer and carry appropriate MCP annotations.
