@@ -1,1 +1,22 @@
-# OpenAI-Plugin
+# Superior MI · ChatGPT integration
+
+**One conversation. Connected tools. User-controlled access.**
+
+[Project website](https://superior-mi-labs.github.io/OpenAI-Plugin/) · [Architecture](docs/ARCHITECTURE.md) · [Bridge coordination](docs/BRIDGE.md) · [Security](SECURITY.md)
+
+Independent development project by Superior MI Labs; not endorsed, approved or published by OpenAI. Initial development candidate, not an installed ChatGPT plugin.
+
+The MCP boundary exposes a reviewed set of tools, while applications own their data, execution and authorization. The current pilot is local stdio only: a harmless diagnostic and optional public-only Nexus research commands. Browser pairing, OAuth, remote MCP, browser actions and native access are not implemented.
+
+## Development
+Node 22+.
+```sh
+npm install --ignore-scripts
+npm test
+npm start
+```
+The last command starts an MCP stdio server, not a web server. Configure an MCP client or Inspector to launch the trusted Node executable and absolute path to src/server.mjs.
+
+To enable Nexus, obtain a trusted reviewed checkout of [Backyard-Theorists](https://github.com/Superior-MI-Labs/Backyard-Theorists), build its public catalog using its own documented pipeline, then set SMI_NEXUS_ROOT to its absolute path in the server process environment. Never set it from tool arguments. The server imports the existing public command registry; no duplicate index or graph. Restart to update the catalog. No private workspace or browser data is accessed. Without the configuration only the diagnostic is available.
+
+GitHub Pages is documentation only, not an MCP endpoint. See the architecture for deployment gates.

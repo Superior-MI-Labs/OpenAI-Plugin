@@ -1,0 +1,36 @@
+// Explicit exposure allowlist; never advertise an arbitrary discovered operation.
+export const NEXUS_NAMES=Object.freeze(["nexus_search","nexus_inspect","nexus_connections","nexus_compare"]);
+const allowed=new Set(NEXUS_NAMES);
+const hints=Object.freeze({readOnlyHint:true,destructiveHint:false,openWorldHint:false});
+export function createCatalog(nexus=null){
+ const entries=new Map();
+ entries.set("smi_diagnostic",{
+  description:"Return the development MCP server status. Does not contact a browser or other application.",
+  properties:{},annotations:hints,run:()=>({status:"ok",transport:"stdio",browserBridge:"not-connected",nexusPublicCatalog:nexus!==null})
+ });
+ if(nexus){
+  const declared=nexus.tools();
+  if(!Array.isArray(declared)||declared.length!==allowed.size)throw Error("Nexus contract requires review");
+  for(const entry of declared){
+   const t=entry.function,p=t?.parameters;
+   if(!allowed.has(t?.name)||entries.has(t.name)||typeof t.description!=="string"||!t.description.trim()||p?.type!=="object"||p.additionalProperties!==false||!p.properties||!Array.isArray(p.required))throw Error("Nexus contract requires review");
+   const keys=Object.keys(p.properties);
+   if(keys.length!==p.required.length||new Set(p.required).size!==keys.length||keys.some(k=>!p.required.includes(k)))throw Error("Nexus contract requires review");
+   for(const s of Object.values(p.properties))if(s.type!=="string"||!Number.isInteger(s.minLength)||!Number.isInteger(s.maxLength)||s.minLength<1||s.maxLength<s.minLength||s.maxLength>1000)throw Error("Nexus contract requires review");
+   entries.set(t.name,{description:t.description,properties:structuredClone(p.properties),annotations:hints,run:args=>nexus.execute(t.name,args)});
+  }
+ }
+ return {
+  list:()=>[...entries].map(([name,{description,properties,annotations}])=>({name,description,properties:structuredClone(properties),annotations:{...annotations}})),
+  async call(name,args){
+   const tool=entries.get(name);
+   if(!tool||!args||typeof args!=="object"||Array.isArray(args))throw Error("Unavailable tool or invalid arguments");
+   const keys=Object.keys(tool.properties);
+   if(Object.keys(args).length!==keys.length||keys.some(k=>{const s=tool.properties[k],v=args[k];return !Object.hasOwn(args,k)||typeof v!=="string"||!v.trim()||v.length<s.minLength||v.length>s.maxLength;}))throw Error("Invalid arguments");
+   const result=await tool.run(args);
+   const encoded=JSON.stringify(result);
+   if(typeof encoded!=="string"||Buffer.byteLength(encoded)>256000)throw Error("Result exceeds limit");
+   return JSON.parse(encoded);
+  }
+ };
+}

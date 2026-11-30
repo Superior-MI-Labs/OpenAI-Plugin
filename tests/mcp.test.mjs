@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {createInterface} from "node:readline";
+test("MCP initialize, list and call diagnostic over real stdio",{timeout:15000},async t=>{
+ const env={...process.env};delete env.SMI_NEXUS_ROOT;
+ const child=spawn(process.execPath,["src/server.mjs"],{stdio:["pipe","pipe","pipe"],env});
+ t.after(()=>child.kill());
+ const pending=new Map();let next=0;
+ const lines=createInterface({input:child.stdout});
+ lines.on("line",line=>{const m=JSON.parse(line);const f=pending.get(m.id);if(f){pending.delete(m.id);f(m);}});
+ const send=m=>child.stdin.write(JSON.stringify({jsonrpc:"2.0",...m})+"\n");
+ const call=(method,params={})=>new Promise(resolve=>{const id=++next;pending.set(id,resolve);send({id,method,params});});
+ const init=await call("initialize",{protocolVersion:"2025-11-25",capabilities:{},clientInfo:{name:"smi-test",version:"1"}});
+ assert.equal(init.result.serverInfo.name,"superior-mi");
+ send({method:"notifications/initialized"});
+ const list=await call("tools/list");
+ assert.deepEqual(list.result.tools.map(x=>x.name),["smi_diagnostic"]);
+ const result=await call("tools/call",{name:"smi_diagnostic",arguments:{}});
+ assert.equal(result.result.structuredContent.browserBridge,"not-connected");
+ const denied=await call("tools/call",{name:"invoke",arguments:{}});
+ assert.ok(denied.error||denied.result.isError);
+});

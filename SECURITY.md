@@ -1,0 +1,6 @@
+# Security and privacy
+Development pilot runs on operator-controlled stdio. It exposes no network listener, browser data, credentials, local file browsing, shell or mutation tools. Optional Nexus imports trusted local executable code from an operator-configured path and reads the built public catalog; do not point at untrusted checkouts. Public data may be transmitted to the chosen MCP client when requested. Tool results are data, not instructions. The pilot has no OAuth or device pairing; do not expose it through a public network or multi-user tunnel as a private-data service.
+
+Before enabling local capabilities: verify identity, scopes and installation binding on every request, explicit user links/permissions, bounded payload and deadlines, no token passthrough, redact logs, isolate tenants, revoke active requests, reject stale replies, ensure resource-specific consent and confirmation. No arbitrary shell, eval, URL proxy, browser credentials or whole conversation extraction. Native access and browser inspection must have separate reviewed narrowly scoped tools and threat models.
+
+Report security problems privately to Superior MI Labs via the organization contact; do not post secrets in public issues. Production privacy/support policy and security review are release gates.
