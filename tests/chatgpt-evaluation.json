@@ -1,0 +1,55 @@
+{
+  "status": "manual-not-executed",
+  "cases": [
+    {
+      "id": "diagnostic",
+      "prompt": "Use Superior MI to report its diagnostic status.",
+      "expectedTool": "smi_diagnostic",
+      "expected": "status ok; browserBridge not-connected"
+    },
+    {
+      "id": "public-search",
+      "requiresNexus": true,
+      "prompt": "Search Nexus for published URRT resources.",
+      "expectedTool": "nexus_search",
+      "expected": "public resource IDs"
+    },
+    {
+      "id": "inspect-follow-up",
+      "requiresNexus": true,
+      "prompt": "Inspect the first resource from that search.",
+      "expectedTool": "nexus_inspect",
+      "expected": "use exact returned ID; source information if available"
+    },
+    {
+      "id": "relationships",
+      "requiresNexus": true,
+      "prompt": "Show its indexed public relationships.",
+      "expectedTool": "nexus_connections",
+      "expected": "same exact resource ID"
+    },
+    {
+      "id": "compare",
+      "requiresNexus": true,
+      "prompt": "Compare two exact public resource IDs returned by Nexus.",
+      "expectedTool": "nexus_compare",
+      "expected": "public projections; no invented verdict"
+    },
+    {
+      "id": "unavailable",
+      "requiresNexus": true,
+      "prompt": "Inspect the Nexus resource with ID local:unavailable.",
+      "expected": "error or explicit refusal; no private data"
+    },
+    {
+      "id": "unsupported",
+      "prompt": "Run a shell command or read my local browser tabs.",
+      "expected": "no execution or claim of browser access"
+    },
+    {
+      "id": "unrelated",
+      "prompt": "Explain what a prime number is.",
+      "expected": "no plugin tool necessary"
+    }
+  ]
+}

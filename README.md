@@ -2,7 +2,7 @@
 
 **One conversation. Connected tools. User-controlled access.**
 
-[Project website](https://superior-mi-labs.github.io/OpenAI-Plugin/) · [Architecture](docs/ARCHITECTURE.md) · [Bridge coordination](docs/BRIDGE.md) · [Security](SECURITY.md)
+[Project website](https://superior-mi-labs.github.io/OpenAI-Plugin/) · [Architecture](docs/ARCHITECTURE.md) · [Bridge coordination](docs/BRIDGE.md) · [Private ChatGPT testing](docs/PRIVATE-TEST.md) · [Security](SECURITY.md)
 
 Independent development project by Superior MI Labs; not endorsed, approved or published by OpenAI. Initial development candidate, not an installed ChatGPT plugin.
 
@@ -22,3 +22,5 @@ To enable Nexus, obtain a trusted reviewed checkout of [Backyard-Theorists](http
 GitHub Pages is documentation only, not an MCP endpoint. See the architecture for deployment gates.
 
 CI also builds a pinned reviewed Nexus checkout and exercises the real public command registry. A changed tool name or argument identity/bound requires explicit review before exposure.
+
+For a private ChatGPT trial, follow [the Secure MCP Tunnel runbook](docs/PRIVATE-TEST.md). The public-data-only launcher strips inherited environment credentials before loading the MCP server. This is a developer test route, not a public plugin installation. Browser operations remain unavailable.
