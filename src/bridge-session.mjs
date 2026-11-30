@@ -6,9 +6,9 @@ const fields=(x,keys)=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.
 const opaque=x=>typeof x==="string"&&x.length>0&&x.length<=128&&!/[\x00-\x20\x7f]/.test(x);
 const textOk=x=>typeof x==="string"&&x.length>0&&x.length<=1000;
 const errorCodes=new Set(["denied","unavailable","cancelled","timeout","invalid"]);
-const authOk=(b,now)=>fields(b,["principal","installation","session","expiresAt"])&&opaque(b.principal)&&opaque(b.installation)&&opaque(b.session)&&Number.isSafeInteger(b.expiresAt)&&b.expiresAt>now;
-const match=(a,b)=>a.principal===b.principal&&a.installation===b.installation&&a.session===b.session&&a.expiresAt===b.expiresAt;
-const fail=code=>Object.assign(new Error(code),{code});
+export const authOk=(b,now)=>fields(b,["principal","installation","session","expiresAt"])&&opaque(b.principal)&&opaque(b.installation)&&opaque(b.session)&&Number.isSafeInteger(b.expiresAt)&&b.expiresAt>now;
+export const match=(a,b)=>a.principal===b.principal&&a.installation===b.installation&&a.session===b.session&&a.expiresAt===b.expiresAt;
+export const fail=code=>Object.assign(new Error(code),{code});
 
 // One lease per dedicated transport instance. The caller must supply the
 // output of an independent authentication verifier, never request JSON.
@@ -38,6 +38,7 @@ export function createEchoSession({binding,send,disconnect,now=Date.now,sessionM
  }
  function authorized(actor){return authOk(actor,now())&&match(owner,actor)}
  function cancel(code){
+  if(!alive())return; // Expiry wins over simultaneous request timeout or abort.
   const job=pending;if(!job)return;
   settle(code);
   try{sendFrame("cancel",{id:job.id})}catch{close()}
@@ -46,6 +47,7 @@ export function createEchoSession({binding,send,disconnect,now=Date.now,sessionM
  function receive(msg){
   if(!alive())return;
   if(!msg||typeof msg!=="object"||Array.isArray(msg)){close("protocol-error");return}
+  if(!opaque(msg.generation)){close("protocol-error");return}
   if(msg.generation!==generation)return; // stale channel generation cannot settle a new request
   if(msg.version!==version){close("protocol-error");return}
   if(msg.type==="ready"){
@@ -69,8 +71,9 @@ export function createEchoSession({binding,send,disconnect,now=Date.now,sessionM
   close("protocol-error");
  }
  async function echo(actor,text,{signal}={}){
+  const active=alive();
   if(!authorized(actor))throw fail("denied");
-  if(!alive()||state!=="ready")throw fail("unavailable");
+  if(!active||state!=="ready")throw fail("unavailable");
   if(!textOk(text))throw fail("invalid");
   if(signal?.aborted)throw fail("cancelled");
   if(pending)throw fail("busy");
@@ -78,7 +81,8 @@ export function createEchoSession({binding,send,disconnect,now=Date.now,sessionM
   const deadline=Math.min(expiresAt,now()+callMs),id=randomUUID();count++;
   return new Promise((resolve,reject)=>{
    const abort=()=>cancel("cancelled");
-   const timer=setTimeout(()=>cancel("timeout"),Math.max(0,deadline-now()));
+   // If the lease itself bounds this call, only the lease timer settles expiry.
+   const timer=deadline<expiresAt?setTimeout(()=>cancel("timeout"),Math.max(0,deadline-now())):null;
    pending={id,text,deadline,resolve,reject,signal,abort,timer};
    signal?.addEventListener("abort",abort,{once:true});
    if(signal?.aborted){cancel("cancelled");return}
@@ -90,7 +94,8 @@ export function createEchoSession({binding,send,disconnect,now=Date.now,sessionM
  expiry=setTimeout(()=>close("expired"),Math.max(0,expiresAt-now()));
  try{sendFrame("offer",{expiresAt})}catch{close()}
  return Object.freeze({receive,echo,close,status(actor){
+  alive();
   if(!authorized(actor))throw fail("denied");
-  alive();return {state,expiresAt,echoAvailable:state==="ready"};
+  return {state,expiresAt,echoAvailable:state==="ready"};
  }});
 }

@@ -89,3 +89,15 @@ test("quota is bounded independently of extension authorization",async t=>{
  for(let i=0;i<30;i++){const p=x.s.echo(x.owner,"hello"),id=x.frames.at(-1).id;x.receive("result",{id,output:{text:"hello"}});await p}
  await rejects(x.s.echo(x.owner,"hello"),"quota");
 });
+
+test("deadline at lease boundary closes with expired even if a late result or abort arrives first",async t=>{
+ let clock=Date.now();
+ const x=setup(t,{now:()=>clock,sessionMs:1000,callMs:1000});x.ready();
+ const c=new AbortController(),p=x.s.echo(x.owner,"hello",{signal:c.signal}),id=x.frames.at(-1).id;
+ const check=rejects(p,"expired");clock+=1000;
+ x.receive("result",{id,output:{text:"hello"}});c.abort();await check;
+ assert.equal(x.closed(),1);assert.equal(x.s.status(x.owner).state,"closed");
+});
+test("malformed frame without generation fails closed",async t=>{
+ const x=setup(t);x.ready();x.s.receive({version:1,type:"result"});assert.equal(x.closed(),1);
+});
