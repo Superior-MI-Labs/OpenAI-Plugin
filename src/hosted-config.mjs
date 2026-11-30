@@ -1,0 +1,20 @@
+// Hosted staging only. Bootstrap is intentionally closed: it establishes the
+// real HTTPS origin without exposing even diagnostic MCP tools.
+import {createProtectedHttp} from "./protected-http.mjs";
+import {createWorkosVerifier} from "./workos-verifier.mjs";
+export function createHostedConfig(env){
+ const origin=env.RENDER_EXTERNAL_URL;
+ const u=new URL(origin);
+ if(u.protocol!=="https:"||u.origin!==origin||!u.hostname.endsWith(".onrender.com")||u.port)throw Error("Invalid Render external origin");
+ const resource=origin+"/mcp";
+ if(env.SMI_MCP_RESOURCE!==undefined&&env.SMI_MCP_RESOURCE!==resource)throw Error("Resource mismatch");
+ const port=Number(env.PORT);
+ if(!Number.isInteger(port)||port<1||port>65535)throw Error("Invalid hosted port");
+ const enabled=env.SMI_HOSTED_AUTH==="enabled";
+ if(env.SMI_HOSTED_AUTH!==undefined&&!enabled&&env.SMI_HOSTED_AUTH!=="disabled")throw Error("Invalid hosted auth mode");
+ if(!enabled)return Object.freeze({resource,port,mode:"bootstrap",handle:async()=>Response.json({error:"staging_not_configured"},{status:503,headers:{"cache-control":"no-store"}})});
+ const {SMI_WORKOS_ISSUER:issuer,SMI_WORKOS_CLIENT_ID:introspectionClientId,SMI_WORKOS_CLIENT_SECRET:introspectionClientSecret,SMI_WORKOS_SUBJECT:subject}=env;
+ const verify=createWorkosVerifier({issuer,audience:resource,introspectionClientId,introspectionClientSecret,subjects:[subject],clientIds:["https://chatgpt.com/oauth/client.json"]});
+ const handle=createProtectedHttp({resource,issuer,scope:"openid",verify});
+ return Object.freeze({resource,port,mode:"diagnostic-only",handle});
+}

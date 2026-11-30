@@ -1,9 +1,8 @@
-// Dedicated local HTTP transport for a trusted operator's tunnel client.
-// Do not bind to a LAN interface, reverse proxy from an arbitrary Host header,
-// or treat loopback as authentication. All MCP calls pass protected-http.
+// Shared bounded HTTP adapter. Explicit hosted mode requires a trusted TLS
+// termination proxy. Neither binding mode establishes caller identity.
 import {createServer} from "node:http";
 const LIMIT=65536,MAX_CONNECTIONS=16,TIMEOUT=5000;
-export function createLoopbackHttp({resource,handle}){
+function createHttpAdapter({resource,handle},hosted){
  const canonical=new URL(resource);
  if(canonical.protocol!=="https:"||canonical.pathname!=="/mcp"||canonical.username||canonical.password||canonical.search||canonical.hash||typeof handle!=="function")throw Error("Invalid resource configuration");
  const routes=new Set(["/mcp","/.well-known/oauth-protected-resource/mcp","/.well-known/oauth-protected-resource"]);
@@ -20,6 +19,9 @@ export function createLoopbackHttp({resource,handle}){
   const timer=setTimeout(()=>{controller.abort();req.destroy();res.destroy()},TIMEOUT);
   res.once("close",()=>controller.abort());
   try{
+   if(hosted&&req.url==="/healthz"&&req.method==="GET"){
+    res.writeHead(200,{"content-type":"application/json","cache-control":"no-store","connection":"close"});res.end('{"status":"ok","stage":"hosted-staging"}');return;
+   }
    if(!routes.has(req.url)){send(res,404,"not_found");return}
    if(req.headers["content-encoding"]&&req.headers["content-encoding"]!=="identity"){send(res,415,"unsupported_media_type");return}
    const chunks=[];let size=0;
@@ -53,6 +55,9 @@ export function createLoopbackHttp({resource,handle}){
  server.on("clientError",(_,socket)=>socket.destroy());
  return Object.freeze({server,listen(port=8787){return new Promise((resolve,reject)=>{
   if(!Number.isInteger(port)||port<0||port>65535){reject(Error("Invalid port"));return}
-  server.once("error",reject);server.listen(port,"127.0.0.1",()=>{server.off("error",reject);resolve(server.address())});
+  server.once("error",reject);server.listen(port,hosted?"0.0.0.0":"127.0.0.1",()=>{server.off("error",reject);resolve(server.address())});
  })},close(){return new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeAllConnections()})}});
 }
+
+export function createLoopbackHttp(options){return createHttpAdapter(options,false)}
+export function createHostedHttp(options){return createHttpAdapter(options,true)}
