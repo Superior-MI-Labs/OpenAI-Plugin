@@ -4,11 +4,12 @@ export const NEXUS_NAMES=Object.freeze(["nexus_search","nexus_inspect","nexus_co
 const reviewed={nexus_search:{query:120},nexus_inspect:{id:700},nexus_connections:{id:700},nexus_compare:{left:700,right:700}};
 const allowed=new Set(NEXUS_NAMES);
 const hints=Object.freeze({readOnlyHint:true,destructiveHint:false,openWorldHint:false});
-export function createCatalog(nexus=null){
+export function createCatalog(nexus=null,{transport="stdio"}={}){
+ if(!["stdio","streamable-http"].includes(transport))throw Error("Unknown MCP transport");
  const entries=new Map();
  entries.set("smi_diagnostic",{
   description:"Return the development MCP server status. Does not contact a browser or other application.",
-  properties:{},annotations:hints,run:()=>({status:"ok",transport:"stdio",browserBridge:"not-connected",nexusPublicCatalog:nexus!==null})
+  properties:{},annotations:hints,run:()=>({status:"ok",transport,browserBridge:"not-connected",nexusPublicCatalog:nexus!==null})
  });
  if(nexus){
   const declared=nexus.tools();

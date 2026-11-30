@@ -4,9 +4,9 @@
 
 [Project website](https://superior-mi-labs.github.io/OpenAI-Plugin/) · [Architecture](docs/ARCHITECTURE.md) · [Bridge coordination](docs/BRIDGE.md) · [Private ChatGPT testing](docs/PRIVATE-TEST.md) · [Security](SECURITY.md)
 
-Independent development project by Superior MI Labs; not endorsed, approved or published by OpenAI. Initial development candidate, not an installed ChatGPT plugin.
+Independent development project by Superior MI Labs; not endorsed, approved or published by OpenAI. Private development plugin verified; not a public release.
 
-The MCP boundary exposes a reviewed set of tools, while applications own their data, execution and authorization. The current pilot is local stdio only: a harmless diagnostic and optional public-only Nexus research commands. Browser pairing, OAuth, remote MCP, browser actions and native access are not implemented.
+The MCP boundary exposes a reviewed set of tools, while applications own their data, execution and authorization. The live private pilot uses local stdio through Secure MCP Tunnel: a harmless diagnostic and optional public-only Nexus research commands. Browser pairing, live OAuth, protected remote endpoints, browser actions and native access are not enabled.
 
 ## Development
 Node 22+.
@@ -35,4 +35,6 @@ The production identity ADR and internal one-use connection ticket ledger define
 
 The OAuth resource-server verification pilot uses signed RFC 9068 JWT fixtures and requires a trusted active-session callback. It is not connected to a live identity provider and does not establish device proof or pairing.
 
-The first private ChatGPT diagnostic invocation succeeded on 2026-11-30 through the official Secure MCP Tunnel. The browser bridge and Nexus were disabled for that live test. This is not a public plugin release. High-severity runtime dependency advisories now block qualification; see the private testing guide for the operator update procedure.
+The first private ChatGPT diagnostic invocation succeeded on 2026-11-30 through the official Secure MCP Tunnel. The initial diagnostic-only test was followed by live Nexus search, inspect, connections, compare and an unavailable-resource denial; the browser bridge remains disabled. This is not a public plugin release. High-severity runtime dependency advisories now block qualification; see the private testing guide for the operator update procedure.
+
+The protected HTTP reference handler uses the same catalog and MCP SDK registrations as stdio, with per-request OAuth verification and protected-resource metadata. It has no listening socket or live identity provider. The live private tunnel remains unchanged.
