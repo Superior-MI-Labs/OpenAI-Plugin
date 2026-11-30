@@ -26,3 +26,5 @@ CI also builds a pinned reviewed Nexus checkout and exercises the real public co
 For a private ChatGPT trial, follow [the Secure MCP Tunnel runbook](docs/PRIVATE-TEST.md). The public-data-only launcher strips inherited environment credentials before loading the MCP server. This is a developer test route, not a public plugin installation. Browser operations remain unavailable.
 
 The proposed [gateway echo session contract](docs/GATEWAY-PILOT.md) has a transport-independent reference implementation and lifecycle tests. It is not connected to the MCP server or a real extension; no network authentication or local permission grant is implemented.
+
+Gateway admission now enforces exclusive live installation leases and exact verified-binding agreement; credential verification and device pairing remain future integration gates.
