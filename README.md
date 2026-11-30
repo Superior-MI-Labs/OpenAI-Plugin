@@ -32,3 +32,5 @@ Gateway admission now enforces exclusive live installation leases and exact veri
 Cross-repository qualification imports the real companion session from a reviewed pinned Browser-Extension revision. The test uses a simulated channel and SDK, not a live authenticated browser connection.
 
 The production identity ADR and internal one-use connection ticket ledger define the next security boundary. Ticket handling is qualified without network access; real OAuth, device proof, pairing and WSS admission are still pending. Cross-repository tests now pin the merged v0.3.6 extension companion.
+
+The OAuth resource-server verification pilot uses signed RFC 9068 JWT fixtures and requires a trusted active-session callback. It is not connected to a live identity provider and does not establish device proof or pairing.
