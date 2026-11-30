@@ -1,0 +1,2 @@
+# Agent onboarding
+Read README, docs/ARCHITECTURE.md, docs/BRIDGE.md and SECURITY.md before changes. Canonical application contracts remain in source applications. Review each external MCP tool independently, fail closed, do not add a generic executor. Use tests and PRs; never claim a hosted endpoint, ChatGPT test, publication or approval without evidence. Coordinate extension changes with its development agent; do not edit that repository from this project. Keep the Pages site accurate about actual milestone status.

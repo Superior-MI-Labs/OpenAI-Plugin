@@ -1,0 +1,47 @@
+name: Qualify and publish documentation
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run check
+      - run: npm test
+      - uses: actions/checkout@v4
+        with:
+          repository: Superior-MI-Labs/Backyard-Theorists
+          ref: 7db2c394be1eb952bab56445925f4cb464d64415
+          path: upstream-nexus
+          persist-credentials: false
+      - run: python3 upstream-nexus/pipeline/build.py
+      - run: node --test tests/nexus-upstream.integration.mjs
+        env:
+          SMI_NEXUS_ROOT: ${{ github.workspace }}/upstream-nexus
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: site
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: qualify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
