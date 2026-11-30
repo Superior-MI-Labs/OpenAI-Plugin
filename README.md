@@ -30,3 +30,5 @@ The proposed [gateway echo session contract](docs/GATEWAY-PILOT.md) has a transp
 Gateway admission now enforces exclusive live installation leases and exact verified-binding agreement; credential verification and device pairing remain future integration gates.
 
 Cross-repository qualification imports the real companion session from a reviewed pinned Browser-Extension revision. The test uses a simulated channel and SDK, not a live authenticated browser connection.
+
+The production identity ADR and internal one-use connection ticket ledger define the next security boundary. Ticket handling is qualified without network access; real OAuth, device proof, pairing and WSS admission are still pending. Cross-repository tests now pin the merged v0.3.6 extension companion.
