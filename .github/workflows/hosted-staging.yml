@@ -1,0 +1,19 @@
+name: Hosted staging boundary
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/qualify-hosted.mjs'
+      - '.github/workflows/hosted-staging.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/qualify-hosted.mjs
