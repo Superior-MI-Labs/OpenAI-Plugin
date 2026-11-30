@@ -9,9 +9,11 @@ const denied=()=>Object.assign(Error("Access denied"),{code:"denied"});
 const configError=()=>Object.assign(Error("Invalid token verifier configuration"),{code:"invalid-config"});
 // Deliberately narrow pilot profile: RS256, one exact audience, RFC 9068
 // at+jwt, explicit client allowlist, required scope and bounded token lifetime.
-export function createAccessTokenVerifier({issuer,audience,clientIds,scope,keyResolver,isActive,now=Date.now,maxLifetimeSeconds=900}={}){
+export function createAccessTokenVerifier({issuer,audience,clientIds,scope,keyResolver,isActive,now=Date.now,maxLifetimeSeconds=900,profile="rfc9068",subjects}={}){
  if(!https(issuer)||!https(audience)||!Array.isArray(clientIds)||!clientIds.length||clientIds.length>16||clientIds.some(x=>!opaque(x))||!opaque(scope,128)||typeof keyResolver!=="function"||typeof isActive!=="function"||typeof now!=="function"||!Number.isInteger(maxLifetimeSeconds)||maxLifetimeSeconds<1||maxLifetimeSeconds>3600)throw configError();
- const allowed=new Set(clientIds);
+ const workos=profile==="workos-connect";
+ if(!["rfc9068","workos-connect"].includes(profile)||workos&&(!Array.isArray(subjects)||!subjects.length||subjects.length>16||subjects.some(x=>!opaque(x))))throw configError();
+ const allowed=new Set(clientIds),users=new Set(subjects??[]);
  return async function verify(token){
   try{
    if(typeof token!=="string"||token.length>LIMIT||! /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token))throw denied();
@@ -20,18 +22,19 @@ export function createAccessTokenVerifier({issuer,audience,clientIds,scope,keyRe
     if(!opaque(header.kid,128)||header.jku!==undefined||header.jwk!==undefined||header.x5u!==undefined||header.x5c!==undefined)throw denied();
     return keyResolver(header,jws);
    },{
-    algorithms:["RS256"],issuer,audience,typ:"at+jwt",
-    requiredClaims:["iss","aud","sub","exp","iat","jti","client_id","scope"],
+    algorithms:["RS256"],issuer,audience,...(workos?{}:{typ:"at+jwt"}),
+    requiredClaims:["iss","aud","sub","exp","iat","jti","client_id","scope",...(workos?["sid"]:[])],
     currentDate:new Date(timestamp),clockTolerance:0
    });
    if(h.alg!=="RS256"||!opaque(p.sub)||!opaque(p.jti)||!allowed.has(p.client_id)||!(p.aud===audience||(Array.isArray(p.aud)&&p.aud.length===1&&p.aud[0]===audience))||!Number.isSafeInteger(p.iat)||!Number.isSafeInteger(p.exp)||p.iat>seconds||p.exp<=p.iat||p.exp-p.iat>maxLifetimeSeconds||typeof p.scope!=="string"||p.scope.length>4096||!p.scope.split(" ").includes(scope))throw denied();
    // This is a bearer-token profile, not a DPoP verifier. Never downgrade a
    // sender-constrained token to bearer. Companion possession proof is separate.
    if(p.cnf!==undefined)throw denied();
-   const identity=Object.freeze({issuer,subject:p.sub,clientId:p.client_id,tokenId:p.jti,scope,expiresAt:p.exp*1000});
+   if(workos&&(![undefined,"JWT","at+jwt"].includes(h.typ)||!opaque(p.sid)||!users.has(p.sub)||p.sub===p.client_id||p.sub_profile==="ai_agent"||p.act!==undefined))throw denied();
+   const identity=Object.freeze({issuer,subject:p.sub,clientId:p.client_id,tokenId:p.jti,scope,expiresAt:p.exp*1000,...(workos?{consentId:p.sid,issuedAt:p.iat}: {})});
    // The trusted callback must check authoritative session/revocation state.
    // No success on exception, missing response, or token expiry during lookup.
-   if(await isActive(identity)!==true||now()>=identity.expiresAt)throw denied();
+   if(await isActive(identity,token)!==true||now()>=identity.expiresAt)throw denied();
    return identity;
   }catch{throw denied()}
  };

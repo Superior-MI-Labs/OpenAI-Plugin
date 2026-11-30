@@ -1,0 +1,14 @@
+# Authenticated private pilot — operator setup
+
+Status: staging candidate; no live provider configured. Do not disconnect the existing public Nexus tunnel. The first authenticated trial remains diagnostic/public-data-only, never browser or filesystem access.
+
+1. Create a WorkOS account and select Staging. See https://workos.com/docs/authkit/environments. Do not upgrade to production or add billing for this trial.
+2. Locate AuthKit and Connect / Configuration. Record the AuthKit issuer (HTTPS origin only). No secret should be sent in chat, placed in Git, or embedded in an extension.
+3. Before registering a Resource Indicator, establish the exact canonical MCP resource URI that the dedicated HTTP tunnel will advertise. Do not guess it from the tunnel ID, local port, or a forwarded Host header. A separate tunnel/profile and metadata discovery test are required. The local MCP resource remains private; the WorkOS authorization server is public.
+4. Configure the exact resource indicator and supported ChatGPT registration method (CIMD preferred; do not enable unrestricted DCR just for convenience). Confirm actual registered OAuth client identifier and test user's stable subject from provider dashboard. No email-based authorization. Allowlist both; no wildcard.
+5. Create a dedicated first-party confidential Connect application able to introspect the public client's consent-backed tokens. Keep its credentials on the local gateway only. Never reuse them in the companion. Confirm this provider supports introspection for the selected client type; deny if not. Check short-lived token policy, issuer and JWKS, exact resource audience, user consent, scopes, and revoke behavior.
+6. Only after network adapter qualification, launch protected HTTP on loopback with trusted canonical metadata and provider config. Configure the dedicated tunnel and a separate ChatGPT test plugin with OAuth, verify discovery, login, signed tokens and live introspection. Reject unsigned/expired/wrong audience/wrong client/wrong user/revoked access. Test logout and explicit consent revocation separately. Record actual observed results before widening access.
+
+The existing provider-independent gateway/session/ticket modules remain unchanged. No browser tool will be registered until independent installation proof, verified caller pairing, WSS lifecycle and extension-local approval all pass. For subsequent companion integration, a dedicated public OAuth client, exact redirect and separate resource/scope will be reviewed; no refresh tokens in the pilot. Do not treat OAuth login as a local execution grant.
+
+References: [OpenAI auth](https://developers.openai.com/plugins/build/auth), [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels), [WorkOS MCP](https://workos.com/docs/authkit/mcp), [WorkOS introspection](https://workos.com/docs/reference/workos-connect/introspection).
