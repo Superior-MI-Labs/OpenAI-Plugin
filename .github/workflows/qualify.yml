@@ -15,6 +15,9 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Capture reviewed dependency resolution
+        run: cat package-lock.json
+      - run: npm run audit
       - run: npm run check
       - run: npm test
       - uses: actions/checkout@v4
