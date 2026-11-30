@@ -1,0 +1,38 @@
+// RFC 9068 JWT access-token verification for a future OAuth resource server.
+// Trusted operator policy and key resolver only. No token-supplied key URLs,
+// identity mapping, installation proof, HTTP routes or local authorization.
+import {jwtVerify} from "jose";
+const LIMIT=16384;
+const opaque=(v,n=512)=>typeof v==="string"&&v.length>0&&v.length<=n&&!/[\x00-\x20\x7f]/.test(v);
+const https=v=>{try{const u=new URL(v);return u.protocol==="https:"&&!u.username&&!u.password&&!u.search&&!u.hash}catch{return false}};
+const denied=()=>Object.assign(Error("Access denied"),{code:"denied"});
+const configError=()=>Object.assign(Error("Invalid token verifier configuration"),{code:"invalid-config"});
+// Deliberately narrow pilot profile: RS256, one exact audience, RFC 9068
+// at+jwt, explicit client allowlist, required scope and bounded token lifetime.
+export function createAccessTokenVerifier({issuer,audience,clientIds,scope,keyResolver,isActive,now=Date.now,maxLifetimeSeconds=900}={}){
+ if(!https(issuer)||!https(audience)||!Array.isArray(clientIds)||!clientIds.length||clientIds.length>16||clientIds.some(x=>!opaque(x))||!opaque(scope,128)||typeof keyResolver!=="function"||typeof isActive!=="function"||typeof now!=="function"||!Number.isInteger(maxLifetimeSeconds)||maxLifetimeSeconds<1||maxLifetimeSeconds>3600)throw configError();
+ const allowed=new Set(clientIds);
+ return async function verify(token){
+  try{
+   if(typeof token!=="string"||token.length>LIMIT||! /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token))throw denied();
+   const timestamp=now(),seconds=Math.floor(timestamp/1000);
+   const {payload:p,protectedHeader:h}=await jwtVerify(token,async(header,jws)=>{
+    if(!opaque(header.kid,128)||header.jku!==undefined||header.jwk!==undefined||header.x5u!==undefined||header.x5c!==undefined)throw denied();
+    return keyResolver(header,jws);
+   },{
+    algorithms:["RS256"],issuer,audience,typ:"at+jwt",
+    requiredClaims:["iss","aud","sub","exp","iat","jti","client_id","scope"],
+    currentDate:new Date(timestamp),clockTolerance:0
+   });
+   if(h.alg!=="RS256"||!opaque(p.sub)||!opaque(p.jti)||!allowed.has(p.client_id)||!(p.aud===audience||(Array.isArray(p.aud)&&p.aud.length===1&&p.aud[0]===audience))||!Number.isSafeInteger(p.iat)||!Number.isSafeInteger(p.exp)||p.iat>seconds||p.exp<=p.iat||p.exp-p.iat>maxLifetimeSeconds||typeof p.scope!=="string"||p.scope.length>4096||!p.scope.split(" ").includes(scope))throw denied();
+   // This is a bearer-token profile, not a DPoP verifier. Never downgrade a
+   // sender-constrained token to bearer. Companion possession proof is separate.
+   if(p.cnf!==undefined)throw denied();
+   const identity=Object.freeze({issuer,subject:p.sub,clientId:p.client_id,tokenId:p.jti,scope,expiresAt:p.exp*1000});
+   // The trusted callback must check authoritative session/revocation state.
+   // No success on exception, missing response, or token expiry during lookup.
+   if(await isActive(identity)!==true||now()>=identity.expiresAt)throw denied();
+   return identity;
+  }catch{throw denied()}
+ };
+}
