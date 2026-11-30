@@ -8,7 +8,7 @@ Requires Git, Bash, Node 22+, npm. Optional Nexus also requires Python 3.
 ```sh
 git clone https://github.com/Superior-MI-Labs/OpenAI-Plugin.git
 cd OpenAI-Plugin
-npm install --ignore-scripts
+npm ci --ignore-scripts
 npm run audit
 npm test
 ```
@@ -50,3 +50,5 @@ A successful GitHub test, a healthy tunnel and a plugin visible in the directory
 
 ## 5. Updating the running private pilot
 Stop the tunnel (Ctrl+C) before updating the checkout or changing tools. Fast-forward the plugin repository, install reviewed dependencies, run the audit and tests, then restart the existing tunnel profile using its restricted runtime key. Do not use npm audit fix --force. To enable the reviewed public Nexus catalog, build the dedicated checkout at the pinned revision in section 1. Initialize a separate profile on the same dedicated tunnel, e.g. smi-public-nexus, with an explicit MCP command `env SMI_NEXUS_ROOT=/absolute/path/to/smi-nexus-pilot bash /absolute/path/to/OpenAI-Plugin/scripts/start-private.sh`. Use the real paths; use paths without spaces for this command. Run the new profile instead of the old one (never both simultaneously for the same tunnel). Refresh tool metadata in ChatGPT and verify the actual returned diagnostic reports nexusPublicCatalog=true and browserBridge=not-connected. Confirm all four reviewed Nexus operations are discovered before the first public research call. The original profile remains available for diagnostic-only testing. Do not attach private data.
+
+The repository now tracks `package-lock.json`. On existing installations made before the lockfile was committed, move the untracked local lockfile to a backup location before pulling, then use `npm ci --ignore-scripts`. Do not overwrite locally edited tracked files. A clean runtime audit and passing regression tests are required before restarting the tunnel.

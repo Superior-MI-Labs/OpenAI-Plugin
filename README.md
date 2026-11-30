@@ -11,7 +11,7 @@ The MCP boundary exposes a reviewed set of tools, while applications own their d
 ## Development
 Node 22+.
 ```sh
-npm install --ignore-scripts
+npm ci --ignore-scripts
 npm test
 npm start
 ```
