@@ -1,5 +1,7 @@
 // Explicit exposure allowlist; never advertise an arbitrary discovered operation.
 export const NEXUS_NAMES=Object.freeze(["nexus_search","nexus_inspect","nexus_connections","nexus_compare"]);
+// Review snapshot: argument identities and bounds only; upstream remains schema source.
+const reviewed={nexus_search:{query:120},nexus_inspect:{id:700},nexus_connections:{id:700},nexus_compare:{left:700,right:700}};
 const allowed=new Set(NEXUS_NAMES);
 const hints=Object.freeze({readOnlyHint:true,destructiveHint:false,openWorldHint:false});
 export function createCatalog(nexus=null){
@@ -14,7 +16,8 @@ export function createCatalog(nexus=null){
   for(const entry of declared){
    const t=entry.function,p=t?.parameters;
    if(!allowed.has(t?.name)||entries.has(t.name)||typeof t.description!=="string"||!t.description.trim()||p?.type!=="object"||p.additionalProperties!==false||!p.properties||!Array.isArray(p.required))throw Error("Nexus contract requires review");
-   const keys=Object.keys(p.properties);
+   const keys=Object.keys(p.properties),expected=reviewed[t.name];
+   if(keys.length!==Object.keys(expected).length||keys.some(k=>!Object.hasOwn(expected,k)||p.properties[k].minLength!==1||p.properties[k].maxLength!==expected[k]))throw Error("Nexus schema drift requires review");
    if(keys.length!==p.required.length||new Set(p.required).size!==keys.length||keys.some(k=>!p.required.includes(k)))throw Error("Nexus contract requires review");
    for(const s of Object.values(p.properties))if(s.type!=="string"||!Number.isInteger(s.minLength)||!Number.isInteger(s.maxLength)||s.minLength<1||s.maxLength<s.minLength||s.maxLength>1000)throw Error("Nexus contract requires review");
    entries.set(t.name,{description:t.description,properties:structuredClone(p.properties),annotations:hints,run:args=>nexus.execute(t.name,args)});

@@ -17,7 +17,16 @@ jobs:
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm run check
       - run: npm test
-      - run: node --test tests/mcp.test.mjs
+      - uses: actions/checkout@v4
+        with:
+          repository: Superior-MI-Labs/Backyard-Theorists
+          ref: 7db2c394be1eb952bab56445925f4cb464d64415
+          path: upstream-nexus
+          persist-credentials: false
+      - run: python3 upstream-nexus/pipeline/build.py
+      - run: node --test tests/nexus-upstream.integration.mjs
+        env:
+          SMI_NEXUS_ROOT: ${{ github.workspace }}/upstream-nexus
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

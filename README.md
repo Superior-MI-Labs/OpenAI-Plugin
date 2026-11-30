@@ -20,3 +20,5 @@ The last command starts an MCP stdio server, not a web server. Configure an MCP 
 To enable Nexus, obtain a trusted reviewed checkout of [Backyard-Theorists](https://github.com/Superior-MI-Labs/Backyard-Theorists), build its public catalog using its own documented pipeline, then set SMI_NEXUS_ROOT to its absolute path in the server process environment. Never set it from tool arguments. The server imports the existing public command registry; no duplicate index or graph. Restart to update the catalog. No private workspace or browser data is accessed. Without the configuration only the diagnostic is available.
 
 GitHub Pages is documentation only, not an MCP endpoint. See the architecture for deployment gates.
+
+CI also builds a pinned reviewed Nexus checkout and exercises the real public command registry. A changed tool name or argument identity/bound requires explicit review before exposure.
