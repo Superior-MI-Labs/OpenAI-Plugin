@@ -38,3 +38,5 @@ Extension v0.3.5 local client SDK pin: [6c599e7fd9a1d54831f6b0300a097a3eace0923c
 
 ## Cross-repository qualification
 Plugin CI imports the actual companion session module from Browser-Extension revision 9291fa6cc9d20652459bd8620346ba62181f5155 (PR #16 candidate at selection time), not a copy or independent reimplementation. Both gateway admission/session and companion session execute in the same test using an asynchronous in-memory channel and simulated SDK registry. This exercises explicit selection, identity isolation, exact echo, cancellation, unlink, local expiry, caller revocation and invalid output. It does not exercise TLS, actual authentication, Chrome ports or ChatGPT. Update the reviewed pin only after checking the released companion commit and contract. The extension separately qualifies actual Chromium ports.
+
+For the proposed production credential lifecycle and pairing decision, see [IDENTITY.md](IDENTITY.md). It defines the missing verifier and transport boundary; the current reference code must not be used as an authenticator.
