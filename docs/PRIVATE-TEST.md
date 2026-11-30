@@ -1,6 +1,6 @@
 # Private ChatGPT qualification — public-data pilot
 
-Status: runbook for developer/operator testing, not verified account connectivity or public plugin approval. The existing MCP server has no OAuth or private data capabilities. Do not use this configuration for private files, browser operations or shared production users. Use a dedicated tunnel and authorized test context.
+Status: the diagnostic-only private ChatGPT invocation was verified on 2026-11-30 using Secure MCP Tunnel client 0.0.21. Public Nexus invocation in ChatGPT and browser access remain unverified. No public plugin approval. The existing MCP server has no OAuth or private data capabilities. Do not use this configuration for private files, browser operations or shared production users. Use a dedicated tunnel and authorized test context.
 
 ## 1. Prepare the local MCP server (Linux)
 Requires Git, Bash, Node 22+, npm. Optional Nexus also requires Python 3.
@@ -8,15 +8,16 @@ Requires Git, Bash, Node 22+, npm. Optional Nexus also requires Python 3.
 ```sh
 git clone https://github.com/Superior-MI-Labs/OpenAI-Plugin.git
 cd OpenAI-Plugin
-npm install --ignore-scripts
+npm ci --ignore-scripts
+npm run audit
 npm test
 ```
 For the first test leave SMI_NEXUS_ROOT unset; the server exposes only smi_diagnostic. To enable the reviewed public Nexus catalog later:
 ```sh
-git clone https://github.com/Superior-MI-Labs/Backyard-Theorists.git ../Backyard-Theorists
-git -C ../Backyard-Theorists checkout --detach 7db2c394be1eb952bab56445925f4cb464d64415
-python3 ../Backyard-Theorists/pipeline/build.py
-export SMI_NEXUS_ROOT="$(realpath ../Backyard-Theorists)"
+git clone https://github.com/Superior-MI-Labs/Backyard-Theorists.git ../smi-nexus-pilot
+git -C ../smi-nexus-pilot checkout --detach 7db2c394be1eb952bab56445925f4cb464d64415
+python3 ../smi-nexus-pilot/pipeline/build.py
+export SMI_NEXUS_ROOT="$(realpath ../smi-nexus-pilot)"
 node --test tests/nexus-upstream.integration.mjs
 ```
 The launcher runs a local stdio process, with no network listener. It deliberately strips inherited API keys and Node options. Only configure trusted local code and an approved public catalog.
@@ -46,3 +47,8 @@ Start with "Use Superior MI to report its diagnostic status." Require an actual 
 
 ## 4. Stop criteria
 A successful GitHub test, a healthy tunnel and a plugin visible in the directory are distinct from a successful ChatGPT invocation. Record the server commit, SDK/client version, date, exact observed tool and outcome (no secrets or payloads). The browser remains disconnected. If the tool is missing, verify workspace association, permissions, server readiness and refresh. Do not publish; Secure MCP Tunnel is for private connectivity and does not satisfy public submission requirements.
+
+## 5. Updating the running private pilot
+Stop the tunnel (Ctrl+C) before updating the checkout or changing tools. Fast-forward the plugin repository, install reviewed dependencies, run the audit and tests, then restart the existing tunnel profile using its restricted runtime key. Do not use npm audit fix --force. To enable the reviewed public Nexus catalog, build the dedicated checkout at the pinned revision in section 1. Initialize a separate profile on the same dedicated tunnel, e.g. smi-public-nexus, with an explicit MCP command `env SMI_NEXUS_ROOT=/absolute/path/to/smi-nexus-pilot bash /absolute/path/to/OpenAI-Plugin/scripts/start-private.sh`. Use the real paths; use paths without spaces for this command. Run the new profile instead of the old one (never both simultaneously for the same tunnel). Refresh tool metadata in ChatGPT and verify the actual returned diagnostic reports nexusPublicCatalog=true and browserBridge=not-connected. Confirm all four reviewed Nexus operations are discovered before the first public research call. The original profile remains available for diagnostic-only testing. Do not attach private data.
+
+The repository now tracks `package-lock.json`. On existing installations made before the lockfile was committed, move the untracked local lockfile to a backup location before pulling, then use `npm ci --ignore-scripts`. Do not overwrite locally edited tracked files. A clean runtime audit and passing regression tests are required before restarting the tunnel.
