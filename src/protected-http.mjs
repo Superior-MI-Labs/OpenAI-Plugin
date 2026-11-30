@@ -31,7 +31,8 @@ async function readJson(request){
  }finally{reader.releaseLock()}
 }
 export function createProtectedHttp({resource,issuer,scope,verify,nexus=null}={}){
- const endpoint=safeUrl(resource),authority=safeUrl(issuer);
+ const endpoint=safeUrl(resource);
+ safeUrl(issuer); // OAuth issuer identifiers are exact strings, not normalized URLs.
  if(endpoint.pathname!=="/mcp"||typeof scope!=="string"||! /^[A-Za-z0-9:_-]{1,128}$/.test(scope)||typeof verify!=="function")throw Error("Invalid HTTP configuration");
  const metadata=new URL("/.well-known/oauth-protected-resource"+endpoint.pathname,endpoint);
  const catalog=createCatalog(nexus,{transport:"streamable-http"});
@@ -44,7 +45,7 @@ export function createProtectedHttp({resource,issuer,scope,verify,nexus=null}={}
   if(origin!==null&&origin!==endpoint.origin)return reply(403,{error:"origin_denied"});
   if(u.pathname===metadata.pathname){
    if(request.method!=="GET")return reply(405,{error:"method_not_allowed"},{allow:"GET"});
-   return reply(200,{resource:endpoint.href,authorization_servers:[authority.href],scopes_supported:[scope],bearer_methods_supported:["header"]});
+   return reply(200,{resource:endpoint.href,authorization_servers:[issuer],scopes_supported:[scope],bearer_methods_supported:["header"]});
   }
   if(u.pathname!==endpoint.pathname)return reply(404,{error:"not_found"});
   const authorization=request.headers.get("authorization");

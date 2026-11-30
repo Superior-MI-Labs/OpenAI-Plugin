@@ -42,3 +42,18 @@ test("introspection failure, invalid content and size deny without fallback",asy
 test("fixed HTTPS issuer and explicit user allowlist required",()=>{
  for(const patch of [{issuer:"http://auth.example.test"},{issuer:"https://auth.example.test/path"},{subjects:[]},{introspectionClientSecret:""}])assert.throws(()=>fixture({},patch));
 });
+
+test("WorkOS exact issuer metadata and real protected MCP call use the same identity",async()=>{
+ const {createProtectedHttp}=await import("../src/protected-http.mjs");
+ const now=Date.now(),issued=Math.floor(now/1000);
+ const patch={iat:issued,exp:issued+300};
+ const x=fixture(patch,{now:()=>now});
+ const handle=createProtectedHttp({resource:audience,issuer,scope:"openid",verify:x.verify});
+ const metadata=await handle(new Request("https://gateway.example.test/.well-known/oauth-protected-resource/mcp"));
+ assert.deepEqual((await metadata.json()).authorization_servers,[issuer]);
+ const token=await signed(patch);
+ const request=new Request(audience,{method:"POST",headers:{authorization:"Bearer "+token,accept:"application/json, text/event-stream","content-type":"application/json","mcp-protocol-version":"2025-11-25"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/list",params:{}})});
+ const response=await handle(request);
+ assert.equal(response.status,200);assert.deepEqual((await response.json()).result.tools.map(t=>t.name),["smi_diagnostic"]);
+ assert.equal(x.requests.length,1);
+});
