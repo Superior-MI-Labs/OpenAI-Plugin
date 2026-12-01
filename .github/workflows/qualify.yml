@@ -30,6 +30,19 @@ jobs:
           SMI_NEXUS_ROOT: ${{ github.workspace }}/upstream-nexus
       - uses: actions/checkout@v4
         with:
+          repository: Superior-MI-Labs/Superior-MI-Icon-Atlas
+          ref: ef07973cd3f2a3528c03d476e13fe921ca7953a2
+          path: upstream-atlas
+          persist-credentials: false
+      - run: python3 -m pip install -r upstream-atlas/requirements-test.txt
+      - run: cd upstream-atlas && python3 -m tools.build_site
+      - name: Qualify real Atlas public projections over private stdio
+        run: node --test tests/atlas-upstream.integration.mjs
+        env:
+          SMI_ATLAS_ROOT: ${{ github.workspace }}/upstream-atlas
+          SMI_ATLAS_CATALOG: ${{ github.workspace }}/upstream-atlas/site/public-catalog.json
+      - uses: actions/checkout@v4
+        with:
           repository: Superior-MI-Labs/Browser-Extension
           ref: 9687727efbc1086eda8d5f8072260af8d2777be6
           path: upstream-extension

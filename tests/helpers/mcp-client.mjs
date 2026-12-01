@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
 import {createInterface} from "node:readline";
 // Minimal real JSON-RPC client for qualification; no mock MCP transport.
-export async function connect(t,{nexusRoot,launcher=false,envOverrides={}}={}){
+export async function connect(t,{nexusRoot,atlas,launcher=false,envOverrides={}}={}){
  const env={...process.env,...envOverrides};
  if(nexusRoot)env.SMI_NEXUS_ROOT=nexusRoot;else delete env.SMI_NEXUS_ROOT;
+ for(const [k,v] of Object.entries({SMI_ATLAS_ROOT:atlas?.root,SMI_ATLAS_CATALOG:atlas?.catalogPath,SMI_ATLAS_CATALOG_SHA256:atlas?.expectedCatalogSha256})){if(v!==undefined)env[k]=v;else delete env[k]}
  const child=launcher?spawn("bash",["scripts/start-private.sh"],{stdio:["pipe","pipe","pipe"],env}):spawn(process.execPath,["src/server.mjs"],{stdio:["pipe","pipe","pipe"],env});
  const pending=new Map();let next=0;let closed=false;
  const rejectAll=error=>{closed=true;for(const p of pending.values()){clearTimeout(p.timer);p.reject(error)}pending.clear()};
