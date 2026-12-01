@@ -27,7 +27,7 @@ export function createWorkosVerifier({issuer,audience,clientIds,subjects,introsp
     headers:{"content-type":"application/x-www-form-urlencoded","accept":"application/json"},
     body:new URLSearchParams({client_id:introspectionClientId,client_secret:introspectionClientSecret,token,token_type_hint:"access_token"})});
    const result=await boundedJson(response);
-   return result?.active===true&&result.token_type==="access_token"&&result.iss===issuer&&exactAudience(result.aud,audience)&&result.sub===identity.subject&&result.client_id===identity.clientId&&result.jti===identity.tokenId&&result.sid===identity.consentId&&result.exp*1000===identity.expiresAt&&Number.isSafeInteger(result.exp)&&result.iat===identity.issuedAt&&result.cnf===undefined;
+   return result?.active===true&&result.token_type==="access_token"&&result.iss===issuer&&exactAudience(result.aud,audience)&&result.sub===identity.subject&&result.org_id===identity.organization&&result.client_id===identity.clientId&&result.jti===identity.tokenId&&result.sid===identity.consentId&&result.exp*1000===identity.expiresAt&&Number.isSafeInteger(result.exp)&&result.iat===identity.issuedAt&&result.cnf===undefined;
   }
  });
 }
