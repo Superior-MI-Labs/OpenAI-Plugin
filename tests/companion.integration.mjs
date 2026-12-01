@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {join,isAbsolute} from "node:path";
 import {pathToFileURL} from "node:url";
-import {createAdmission} from "../src/admission.mjs";
+import {createGatewayPilot} from "../src/gateway-pilot.mjs";
 const root=process.env.SMI_EXTENSION_ROOT;
 assert.ok(root&&isAbsolute(root),"Set SMI_EXTENSION_ROOT to reviewed checkout");
 const {createEchoCompanion}=await import(pathToFileURL(join(root,"website/sdk/companion-session.js")).href);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const owner=()=>({principal:"pilot-user",installation:"pilot-device",session:"pilot-auth",expiresAt:Date.now()+60000});
 function setup(t,{localLease=60000,clock=Date.now}={}){
- const a=createAdmission({now:clock}),b=owner(),sent=[],returned=[],requests=[];
+ const a=createGatewayPilot({now:clock}),b=owner(),sent=[],returned=[],requests=[];
  let g,c,localClosed=0,transportClosed=0;
  const client={port:{},registry:{approved:true,role:"client",connection:"actual-projected-generation",expiresAt:clock()+localLease,endpoints:[{id:"peer-echo",capabilities:[{id:"echo"}]}]},disconnect(){this.port=null;localClosed++},request(target,capability,input,{signal,timeoutMs}){
   assert.equal(target,"peer-echo");assert.equal(capability,"echo");assert.ok(timeoutMs>0&&timeoutMs<=9000);
@@ -18,8 +18,8 @@ function setup(t,{localLease=60000,clock=Date.now}={}){
  // Actual modules, deliberately simulated channel and browser SDK.
  // Queue frames so offer/ready can never be delivered before the peer is installed.
  c=createEchoCompanion({client,now:clock,send:m=>{returned.push(m);queueMicrotask(()=>g.receive(structuredClone(m)))},disconnect:()=>{transportClosed++;queueMicrotask(()=>g.close())}});
- g=a.open({caller:b,companion:b,send:m=>{sent.push(m);queueMicrotask(()=>c.receive(structuredClone(m)))},disconnect:()=>c.close()});
- t.after(async()=>{a.closeAll();c.close();await tick()});
+ g=a.connect({ticket:a.issue(b).ticket,caller:b,companion:b,send:m=>{sent.push(m);queueMicrotask(()=>c.receive(structuredClone(m)))},disconnect:()=>c.close()});
+ t.after(async()=>{a.shutdown();c.close();await tick()});
  return {a,b,g,c,client,sent,returned,requests,closed:()=>[localClosed,transportClosed]};
 }
 async function ready(x){await tick();assert.equal(x.g.status(x.b).echoAvailable,false);x.c.select("peer-echo");await tick();assert.equal(x.g.status(x.b).echoAvailable,true)}

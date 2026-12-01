@@ -46,5 +46,5 @@ export function createAdmission({now=Date.now,limit=MAX_ACTIVE}={}){
  function closeAll(){
   for(const entry of [...active.values()])if(entry.session)entry.session.close();else entry.revokePending=true;
  }
- return Object.freeze({open,revoke,closeAll,activeCount:()=>active.size});
+ return Object.freeze({open,revoke,closeAll,activeCount:()=>active.size,hasInstallation:installation=>active.has(installation)});
 }
