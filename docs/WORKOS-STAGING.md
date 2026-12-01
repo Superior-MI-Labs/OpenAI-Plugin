@@ -1,6 +1,6 @@
 # Authenticated private pilot — operator setup
 
-Status: staging tenant inspected; CIMD enabled, DCR remains off, confidential first-party OAuth introspection application created. Exact resource indicator, operator test subject, secret provisioning and live token qualification remain pending. Do not disconnect the existing public Nexus tunnel. The first authenticated trial remains diagnostic/public-data-only, never browser or filesystem access.
+Status: hosted single-operator MCP staging and public catalogs are live. Companion public OAuth client and exact installed callback are registered; separate resource indicator reported saved but not independently readable through management MCP. The following initial setup steps are historical; see the current gate below.
 
 1. Create a WorkOS account and select Staging. See https://workos.com/docs/authkit/environments. Do not upgrade to production or add billing for this trial.
 2. Locate AuthKit and Connect / Configuration. Record the AuthKit issuer (HTTPS origin only). No secret should be sent in chat, placed in Git, or embedded in an extension.
@@ -43,3 +43,18 @@ The operator supplied the actual main-extension ID. A separate first-party publi
 The proposed dedicated resource indicator for the existing hosted origin is `https://openai-plugin.onrender.com/companion` (not a live endpoint); scope requested is `openid`. Add this exact resource indicator alongside, not instead of, the existing MCP resource. No default or wildcard changes. The WorkOS connector does not expose a suitable Connect-app redirect or resource-indicator update operation; complete those exact registrations in the Staging dashboard. The public client ID is trusted deployment metadata, not a credential secret. Do not enable login or grant local access until the actual provider flow is qualified.
 
 The role-identity candidate reuses the existing WorkOS verifier for separate fixed /mcp and /companion audiences and client IDs; the hosted configuration still creates only the MCP verifier. Preserve signed organization identity and require introspection agreement. Account comparison accepts only outputs of the two independently configured verifier instances and checks exact issuer, subject, organization and expiry; consent IDs can legitimately differ. Comparison is not an authorization or device proof, and must not be cached as a grant. Fresh verification, membership policy, enrollment proof and local link approval remain separate gates. Synthetic signed-token tests are not live authentication evidence.
+
+
+### Companion diagnostic candidate
+
+Management readback confirms the dedicated first-party public Connect client now has the exact operator-supplied main-extension callback. The operator reports the separate resource indicator saved; live token issuance must confirm its audience. The default AuthKit sign-out destination is the extension website; AuthKit logout is not Connect consent revocation.
+
+The hosted diagnostic candidate is explicitly disabled by default. To enable only after exact-head CI and deployment review, configure these nonsecret Render environment values alongside existing WorkOS configuration:
+
+- SMI_HOSTED_COMPANION_DIAGNOSTIC=enabled
+- SMI_COMPANION_CLIENT_ID=<registered public client ID>
+- SMI_COMPANION_EXTENSION_ID=<actual staging main-extension ID>
+
+Do not expose private credentials in browser code or commit installation-specific IDs. The canonical resource is /companion, with separate resource metadata at /.well-known/oauth-protected-resource/companion. Metadata includes public client ID and exact redirect as an extension-specific configuration member; these are not secrets or device identity. GET /companion accepts only independently verified, active companion access credentials for that client and exact audience. It returns a fixed authenticated diagnostic, with deviceEnrolled false and browserBridge not-connected. No subject, email, token or local data is returned. MCP and companion credentials cannot substitute for each other. Foreign browser origins deny; origin alone proves nothing. No permissive CORS, no query parameters, no POST or arbitrary routes, no device grants. An installed Chromium extension will require explicit host access for the gateway and token endpoint and actual browser qualification. Loopback and default hosted modes do not expose these routes.
+
+CI uses signed synthetic tokens and actual HTTP listener, not real WorkOS consent. Keep live deployment disabled until reviewed; test real public-client sign-in and separate audience, provider introspection, expiry and revocation before device enrollment. No connection ticket is issued by this diagnostic.
