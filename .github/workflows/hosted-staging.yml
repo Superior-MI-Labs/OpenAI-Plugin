@@ -1,6 +1,11 @@
 name: Hosted staging boundary
 on:
   workflow_dispatch:
+    inputs:
+      require_companion:
+        description: Require the opt-in staging companion diagnostic
+        type: boolean
+        default: false
   pull_request:
     paths:
       - 'scripts/qualify-hosted.mjs'
@@ -17,3 +22,5 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/qualify-hosted.mjs
+        env:
+          SMI_REQUIRE_COMPANION_DIAGNOSTIC: ${{ (github.event_name == 'pull_request' || inputs.require_companion == true) && '1' || '0' }}
