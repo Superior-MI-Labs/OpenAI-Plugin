@@ -21,9 +21,12 @@ export async function loadAtlas({root,catalogPath,expectedCatalogSha256}={}){
  const {default:{createPublicCatalog,CONTRACT}}=await import(pathToFileURL(join(realpathSync(root),"tools/public-catalog.cjs")).href);
  if(CONTRACT!=="smi-public-catalog-tools/1"||typeof createPublicCatalog!=="function")throw Error("Atlas contract requires review");
  const api=createPublicCatalog(bytes,{expectedCatalogSha256});
- if(api.catalog_sha256!==expectedCatalogSha256||typeof api.search!=="function"||typeof api.inspect!=="function")throw Error("Atlas admission failed");
+ if(api.catalog_sha256!==expectedCatalogSha256||["search","inspect","compatibility","relationships"].some(name=>typeof api[name]!=="function"))throw Error("Atlas admission failed");
  return Object.freeze({
   search:query=>api.search({query,limit:12}),
-  inspect:ref=>api.inspect(ref)
+  inspect:ref=>api.inspect(ref),
+  compatibility:ref=>api.compatibility({direction:"subject",ref,limit:4}),
+  compatibleTargets:({id,archive_sha256,offer_id,target_kind})=>api.compatibility({direction:"offer",ref:{kind:"concept",id,archive_sha256,offer_id},target_kind,limit:12}),
+  relationships:ref=>api.relationships({ref,depth:2,limit:12})
  });
 }

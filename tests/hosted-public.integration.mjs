@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {generateKeyPair,SignJWT,exportJWK,createLocalJWKSet} from "jose";
-import {loadHostedPublic,pins} from "../src/hosted-public.mjs";
+import {loadHostedPublic,pins,bundleRoot} from "../src/hosted-public.mjs";
+import {readFileSync} from "node:fs";
+import {join} from "node:path";
+import {pathToFileURL} from "node:url";
 import {createProtectedHttp} from "../src/protected-http.mjs";
 import {createHostedHttp} from "../src/loopback-http.mjs";
 import {createWorkosVerifier} from "../src/workos-verifier.mjs";
@@ -32,10 +35,22 @@ test("Prepared public sources over authenticated hosted HTTP, with consent and t
  const diag=await call("smi_diagnostic",{});assert.equal(diag.transport,"streamable-http");assert.equal(diag.atlasPublicCatalog,true);assert.equal(diag.nexusPublicCatalog,true);assert.equal(diag.browserBridge,"not-connected");
  const hits=await call("atlas_search",{query:"mana"});assert.deepEqual(hits,await atlas.search("mana"));assert.equal(hits.catalog_sha256,pins.atlas.catalogSha256);assert.ok(hits.items.length);
  const ref=hits.items[0].ref;assert.deepEqual(await call("atlas_inspect",ref),await atlas.inspect(ref));
+ const {default:{createPublicCatalog}}=await import(pathToFileURL(join(bundleRoot,"atlas/tools/public-catalog.cjs")).href);
+ const canonical=createPublicCatalog(readFileSync(join(bundleRoot,"public-catalog.json")),{expectedCatalogSha256:pins.atlas.catalogSha256});
+ const mana=(await call("atlas_search",{query:"smi.hud.royalforge02.bar.fill.mana"})).items[0].ref;
+ const matches=await call("atlas_compatibility",mana);
+ assert.deepEqual(matches,canonical.compatibility({direction:"subject",ref:mana,limit:4}));
+ const offer=matches.result.groups.compatible.matches.find(x=>x.offer.offer_id==="fill").offer;
+ const target={id:offer.id,archive_sha256:offer.archive_sha256,offer_id:offer.offer_id,target_kind:"asset"};
+ assert.deepEqual(await call("atlas_compatible_targets",target),canonical.compatibility({direction:"offer",ref:offer,target_kind:"asset",limit:12}));
+ const fern=(await call("atlas_search",{query:"smi.world.fantasy.woodland.seasonal-fern-20261125a.states"})).items[0].ref;
+ const graph=await call("atlas_relationships",fern);
+ assert.deepEqual(graph,canonical.relationships({ref:fern,depth:2,limit:12}));
+ assert.ok(graph.result.nodes.some(n=>n.ref.id.endsWith(".winter")));
  const research=await call("nexus_search",{query:"URRT"});assert.deepEqual(research,await nexus.execute("nexus_search",{query:"URRT"}));assert.ok(research.items.length);
  const rid=research.items[0].id;
  for(const [name,args] of [["nexus_inspect",{id:rid}],["nexus_connections",{id:rid}],["nexus_compare",{left:rid,right:rid}]])assert.deepEqual(await call(name,args),await nexus.execute(name,args));
- for(const [name,args] of [["atlas_inspect",{...ref,archive_sha256:"0".repeat(64)}],["atlas_search",{query:"mana",url:"https://example.test"}],["browser_echo",{text:"test"}],["invoke",{name:"shell"}]]){
+ for(const [name,args] of [["atlas_inspect",{...ref,archive_sha256:"0".repeat(64)}],["atlas_search",{query:"mana",url:"https://example.test"}],["atlas_compatibility",{...mana,archive_sha256:"0".repeat(64)}],["atlas_compatible_targets",{...target,offer_id:"invalid-offer"}],["atlas_relationships",{...fern,depth:3}],["browser_echo",{text:"test"}],["invoke",{name:"shell"}]]){
   const response=await send("tools/call",{name,arguments:args});const body=await response.json();assert.ok(body.error||body.result.isError);
  }
  active=false;assert.equal((await send("tools/list")).status,401);assert.equal((await send("tools/call",{name:"atlas_search",arguments:{query:"mana"}})).status,401);

@@ -4,10 +4,10 @@ export const NEXUS_NAMES=Object.freeze(["nexus_search","nexus_inspect","nexus_co
 const reviewed={nexus_search:{query:120},nexus_inspect:{id:700},nexus_connections:{id:700},nexus_compare:{left:700,right:700}};
 const allowed=new Set(NEXUS_NAMES);
 const hints=Object.freeze({readOnlyHint:true,destructiveHint:false,openWorldHint:false});
-export const ATLAS_NAMES=Object.freeze(["atlas_search","atlas_inspect"]);
+export const ATLAS_NAMES=Object.freeze(["atlas_search","atlas_inspect","atlas_compatibility","atlas_compatible_targets","atlas_relationships"]);
 export function createCatalog(nexus=null,{transport="stdio",atlas=null,allowHostedAtlas=false}={}){
  if(!["stdio","streamable-http"].includes(transport))throw Error("Unknown MCP transport");
- if(atlas&&((transport!=="stdio"&&allowHostedAtlas!==true)||typeof atlas.search!=="function"||typeof atlas.inspect!=="function"))throw Error("Atlas private stdio projection only unless explicitly enabled for protected HTTP");
+ if(atlas&&((transport!=="stdio"&&allowHostedAtlas!==true)||["search","inspect","compatibility","compatibleTargets","relationships"].some(name=>typeof atlas[name]!=="function")))throw Error("Atlas private stdio projection only unless explicitly enabled for protected HTTP");
  const entries=new Map();
  entries.set("smi_diagnostic",{
   description:"Return the development MCP server status. Does not contact a browser or other application.",
@@ -27,8 +27,12 @@ export function createCatalog(nexus=null,{transport="stdio",atlas=null,allowHost
   }
  }
  if(atlas){
+  const exactRef={kind:{type:"string",minLength:5,maxLength:7},id:{type:"string",minLength:1,maxLength:256},archive_sha256:{type:"string",minLength:64,maxLength:64}};
   entries.set("atlas_search",{description:"Search approved public Visual Atlas assets; returns up to 12 exact archive references from the loaded catalog. No browser or private collections.",properties:{query:{type:"string",minLength:1,maxLength:256}},annotations:hints,run:({query})=>atlas.search(query)});
-  entries.set("atlas_inspect",{description:"Inspect an exact public Atlas asset or concept reference. Supply kind, ID and archive SHA-256 from a public result.",properties:{kind:{type:"string",minLength:5,maxLength:7},id:{type:"string",minLength:1,maxLength:256},archive_sha256:{type:"string",minLength:64,maxLength:64}},annotations:hints,run:args=>atlas.inspect(args)});
+  entries.set("atlas_inspect",{description:"Inspect an exact public Atlas asset or concept reference. Supply kind, ID and archive SHA-256 from a public result.",properties:exactRef,annotations:hints,run:args=>atlas.inspect(args)});
+  entries.set("atlas_compatibility",{description:"Read authored compatibility offers for an exact public Atlas asset or concept. Returns bounded declared matches; not a runtime fit or activation guarantee.",properties:exactRef,annotations:hints,run:args=>atlas.compatibility(args)});
+  entries.set("atlas_compatible_targets",{description:"Find declared matching public assets or concepts for an exact authored concept offer returned by Atlas compatibility. Supply concept id, its archive SHA-256, offer_id and target_kind (asset or concept).",properties:{id:exactRef.id,archive_sha256:exactRef.archive_sha256,offer_id:{type:"string",minLength:1,maxLength:256},target_kind:exactRef.kind},annotations:hints,run:args=>atlas.compatibleTargets(args)});
+  entries.set("atlas_relationships",{description:"Explore bounded descriptive relationships for an exact public Atlas asset or concept, up to depth two and twelve nodes. Hidden or unresolved dependencies are not usable assets.",properties:exactRef,annotations:hints,run:args=>atlas.relationships(args)});
  }
  return {
   list:()=>[...entries].map(([name,{description,properties,annotations}])=>({name,description,properties:structuredClone(properties),annotations:{...annotations}})),
