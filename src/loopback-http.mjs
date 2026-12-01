@@ -17,7 +17,10 @@ function createHttpAdapter({resource,handle,companionEnabled=false},hosted){
   if(active>=MAX_CONNECTIONS){send(res,503,"busy");return}
   active++;
   const controller=new AbortController();
-  const timer=setTimeout(()=>{controller.abort();req.destroy();res.destroy()},TIMEOUT);
+  // Companion verification may need sequential JWKS + introspection (3s each).
+  // Preserve the existing MCP/loopback budget and cap the exact hosted GET at 8s.
+  const deadline=hosted&&companionEnabled===true&&req.url==="/companion"&&req.method==="GET"?8000:TIMEOUT;
+  const timer=setTimeout(()=>{controller.abort();req.destroy();res.destroy()},deadline);
   res.once("close",()=>controller.abort());
   try{
    if(hosted&&req.url==="/healthz"&&req.method==="GET"){

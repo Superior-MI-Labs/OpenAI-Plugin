@@ -63,3 +63,24 @@ test("host config defaults closed; explicit diagnostic configuration required",a
  const local=createLoopbackHttp(on),localAddress=await local.listen(0);t.after(()=>local.close());
  assert.equal((await fetch("http://127.0.0.1:"+localAddress.port+"/companion")).status,404);
 });
+
+test("companion-only diagnostics categorize signed token failures without exposing claims",async()=>{
+ const reports=[];let patch={};
+ const {verifyMcp,verifyCompanion}=createStagingIdentityVerifiers({origin,issuer,companionClientId:clientId,subjects:["user-fixture"],introspectionClientId:"client_verifier",introspectionClientSecret:"fixture-secret",keyResolver,now:()=>epoch,reportCompanion:stage=>reports.push(stage),fetchImpl:async(url,request)=>Response.json({...decodeJwt(request.body.get("token")),active:true,token_type:"access_token",...patch})});
+ const handle=createCompanionDiagnostic({origin,issuer,clientId,extensionId,verify:verifyCompanion,now:()=>epoch,report:stage=>reports.push(stage)});
+ const attempt=async token=>handle(new Request(resource,{headers:{authorization:"Bearer "+token,origin:browserOrigin}}));
+ for(const [changes,reason] of [[{aud:origin+"/mcp"},"jwt_claim_aud"],[{client_id:MCP_CLIENT},"client_policy"],[{sub:"other-private-user"},"subject_not_allowed"],[{scope:"profile"},"scope_policy"],[{exp:iat+901},"lifetime_policy"]]){
+  reports.length=0;const res=await attempt(await sign(changes));assert.equal(res.status,401);assert.deepEqual(await res.json(),{error:"invalid_token"});assert.deepEqual(reports,["verification_started",reason,"verification_denied"]);
+ }
+ patch={active:false};reports.length=0;assert.equal((await attempt(await sign())).status,401);
+ assert.deepEqual(reports,["verification_started","introspection_inactive","consent_check","verification_denied"]);
+ patch={org_id:"private-other-org"};reports.length=0;assert.equal((await attempt(await sign())).status,401);assert.ok(reports.includes("introspection_account"));
+ patch={};reports.length=0;assert.equal((await attempt(await sign())).status,200);assert.deepEqual(reports,["verification_started","verification_passed"]);
+ reports.length=0;await assert.rejects(verifyMcp(await sign()));assert.deepEqual(reports,[]);
+});
+test("hosted companion exact route tolerates cumulative provider latency beyond the original five-second budget",async t=>{
+ const host=createHostedHttp({resource:origin+"/mcp",companionEnabled:true,handle:async request=>{await new Promise(resolve=>setTimeout(resolve,5200));return Response.json({aborted:request.signal.aborted});}});
+ const address=await host.listen(0);t.after(()=>host.close());
+ const result=await fetch("http://127.0.0.1:"+address.port+"/companion");
+ assert.equal(result.status,200);assert.deepEqual(await result.json(),{aborted:false});
+});

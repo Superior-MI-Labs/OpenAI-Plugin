@@ -3,7 +3,7 @@ import {createHostedConfig} from "./hosted-config.mjs";
 import {loadHostedPublic} from "./hosted-public.mjs";
 try{
  const publicCatalogs=process.env.SMI_HOSTED_AUTH==="enabled"&&process.env.SMI_HOSTED_PUBLIC_CATALOGS==="enabled"?await loadHostedPublic():null;
- const config=createHostedConfig(process.env,{publicCatalogs});
+ const config=createHostedConfig(process.env,{publicCatalogs,diagnosticLog:stage=>console.warn("SMI companion verification: "+stage)});
  const host=createHostedHttp(config);
  const address=await host.listen(config.port);
  console.error("Superior MI hosted staging ready: "+config.mode+" on port "+address.port);
