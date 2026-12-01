@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Superior-MI-Labs/Superior-MI-Icon-Atlas
-          ref: acbbf9c247e87cd0060840fff3b9679ee1059c50
+          ref: ef07973cd3f2a3528c03d476e13fe921ca7953a2
           path: upstream-atlas
           persist-credentials: false
       - run: python3 -m pip install -r upstream-atlas/requirements-test.txt
