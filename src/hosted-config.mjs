@@ -3,7 +3,7 @@
 import {createProtectedHttp} from "./protected-http.mjs";
 import {createStagingIdentityVerifiers} from "./staging-identity.mjs";
 import {createCompanionDiagnostic} from "./companion-diagnostic.mjs";
-export function createHostedConfig(env,{publicCatalogs=null}={}){
+export function createHostedConfig(env,{publicCatalogs=null,diagnosticLog=()=>{}}={}){
  const origin=env.RENDER_EXTERNAL_URL;
  const u=new URL(origin);
  if(u.protocol!=="https:"||u.origin!==origin||!u.hostname.endsWith(".onrender.com")||u.port)throw Error("Invalid Render external origin");
@@ -21,9 +21,12 @@ export function createHostedConfig(env,{publicCatalogs=null}={}){
  if(companionEnabled&&(!enabled||!env.SMI_COMPANION_CLIENT_ID||!env.SMI_COMPANION_EXTENSION_ID))throw Error("Companion diagnostic requires explicit authenticated configuration");
  if(!enabled)return Object.freeze({resource,port,mode:"bootstrap",handle:async()=>Response.json({error:"staging_not_configured"},{status:503,headers:{"cache-control":"no-store"}})});
  const {SMI_WORKOS_ISSUER:issuer,SMI_WORKOS_CLIENT_ID:introspectionClientId,SMI_WORKOS_CLIENT_SECRET:introspectionClientSecret,SMI_WORKOS_SUBJECT:subject}=env;
- const {verifyMcp:verify,verifyCompanion}=createStagingIdentityVerifiers({origin,issuer,introspectionClientId,introspectionClientSecret,subjects:[subject],...(companionEnabled?{companionClientId:env.SMI_COMPANION_CLIENT_ID}:{})});
+ // Companion-only bounded operator telemetry: finite codes, never token or claim values.
+ let windowStart=0,count=0;
+ const reportCompanion=stage=>{const at=Date.now();if(at-windowStart>=60000){windowStart=at;count=0;}if(count++<60)diagnosticLog(stage);};
+ const {verifyMcp:verify,verifyCompanion}=createStagingIdentityVerifiers({origin,issuer,introspectionClientId,introspectionClientSecret,subjects:[subject],...(companionEnabled?{companionClientId:env.SMI_COMPANION_CLIENT_ID,reportCompanion}:{})});
  const mcp=createProtectedHttp({resource,issuer,scope:"openid",verify,nexus:publicCatalogs?.nexus??null,atlas:publicCatalogs?.atlas??null,allowHostedAtlas:publicEnabled});
- const companion=companionEnabled?createCompanionDiagnostic({origin,issuer,clientId:env.SMI_COMPANION_CLIENT_ID,extensionId:env.SMI_COMPANION_EXTENSION_ID,verify:verifyCompanion}):null;
+ const companion=companionEnabled?createCompanionDiagnostic({origin,issuer,clientId:env.SMI_COMPANION_CLIENT_ID,extensionId:env.SMI_COMPANION_EXTENSION_ID,verify:verifyCompanion,report:reportCompanion}):null;
  const handle=request=>companion&&["/companion","/.well-known/oauth-protected-resource/companion"].includes(new URL(request.url).pathname)?companion(request):mcp(request);
  return Object.freeze({resource,port,mode:publicEnabled?"public-catalogs":"diagnostic-only",companionEnabled,handle});
 }
