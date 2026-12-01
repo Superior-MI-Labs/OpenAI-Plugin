@@ -1,0 +1,11 @@
+# Hosted public catalog staging
+The existing Render service and verified OAuth resource remain the deployment target. This candidate adds an explicitly enabled, read-only public catalog mode. It is not a new gateway, user authorization model, or private browser transport.
+
+Build command: `npm ci --ignore-scripts && npm run prepare:hosted-public`
+Start command: `npm run start:hosted`
+
+The build script checks out fixed reviewed Atlas source files sparsely and the pinned Nexus source, builds the canonical Nexus catalog, downloads the official Atlas catalog once, and rejects bytes that do not match the independently verified publication digest in `hosted-public-lock.json`. It constructs both adapters before publishing the build-local bundle. No runtime network fetches of catalogs, model-supplied URLs or paths, or upstream source execution from request input. The lock is deployment configuration committed and reviewed with source. If upstream catalog bytes change, update the digest from the successful authoritative publication workflow and requalify; never accept an unverified replacement. Nexus uses the already qualified source revision until a separate reviewed refresh.
+
+Only after exact source qualification, review and deployment preparation, explicitly set `SMI_HOSTED_PUBLIC_CATALOGS=enabled` on the existing authenticated staging service; retain `SMI_HOSTED_AUTH=enabled`, existing issuer, resource, subject allowlist and introspection configuration. Default is diagnostic-only; invalid modes or missing bundle refuse startup. No new credentials, service or paid instance. Retain per-request signature, identity and consent checks. This does not qualify public multi-user access, cross-client account mapping or a device grant.
+
+Test the existing hosted MCP resource from ChatGPT after refresh, confirming actual Atlas and Nexus calls; test anonymous denial and existing security regression suite. If unavailable, disable the public mode and use the prior diagnostic-only configuration. Free service cold starts remain an operational constraint. The private development tunnel can be shut down once hosted calls are verified; local access remains a separate optional future capability.
