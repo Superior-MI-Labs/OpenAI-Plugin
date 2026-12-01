@@ -9,4 +9,4 @@ if [[ -z "$node" || ! -x "$node" ]]; then
 fi
 # Never pass tunnel API keys, OAuth tokens, NODE_OPTIONS or unrelated
 # application credentials to the MCP subprocess or upstream module imports.
-exec env -i PATH="$PATH" SMI_NEXUS_ROOT="${SMI_NEXUS_ROOT:-}" "$node" "$root/src/server.mjs"
+exec env -i PATH="$PATH" SMI_NEXUS_ROOT="${SMI_NEXUS_ROOT:-}" SMI_ATLAS_ROOT="${SMI_ATLAS_ROOT:-}" SMI_ATLAS_CATALOG="${SMI_ATLAS_CATALOG:-}" SMI_ATLAS_CATALOG_SHA256="${SMI_ATLAS_CATALOG_SHA256:-}" "$node" "$root/src/server.mjs"
