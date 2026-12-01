@@ -48,6 +48,39 @@ try{
  assert.equal((await json(await expect("/mcp",403,{...post,headers:{...post.headers,origin:"https://invalid.example"}}))).error,"origin_denied");
  assert.equal((await json(await expect("/admin",404))).error,"not_found");
  console.log("PASS foreign origin and unknown route denied");
+ const companion=origin+"/companion",companionMetadata=origin+"/.well-known/oauth-protected-resource/companion";
+ const response=await request("/.well-known/oauth-protected-resource/companion");
+ // The opt-in diagnostic may be intentionally disabled; never conflate a
+ // disabled route with successful qualification of its enabled boundary.
+ if(response.status===404){
+  await expect("/companion",404);
+  if(process.env.SMI_REQUIRE_COMPANION_DIAGNOSTIC==="1")throw Error("Required companion diagnostic disabled");
+  console.log("SKIP companion diagnostic disabled");
+ }else{
+  assert.equal(response.status,200);
+  const m=await json(response);
+  assert.deepEqual(Object.keys(m).sort(),["authorization_servers","bearer_methods_supported","resource","scopes_supported","smi_companion"]);
+  assert.equal(m.resource,companion);
+  assert.deepEqual(m.scopes_supported,["openid"]);assert.deepEqual(m.bearer_methods_supported,["header"]);
+  const mcp=await json(await expect("/.well-known/oauth-protected-resource/mcp",200));
+  assert.deepEqual(m.authorization_servers,mcp.authorization_servers);
+  const client=m.smi_companion;
+  assert.equal(client.version,1);assert.match(client.client_id,/^client_[A-Za-z0-9]{1,128}$/);
+  assert.match(client.redirect_uri,/^https:\/\/[a-p]{32}\.chromiumapp\.org\/oauth\/companion$/);
+  assert.deepEqual(Object.keys(client).sort(),["client_id","redirect_uri","version"]);
+  for(const [options,invalid] of [[{},false],[{headers:{authorization:"Bearer invalid"}},true],[{headers:{authorization:"Bearer "+fakeJwt}},true]]){
+   const res=await expect("/companion",401,options);
+   assert.equal(res.headers.get("www-authenticate"),'Bearer resource_metadata="'+companionMetadata+'"'+(invalid?', error="invalid_token"':""));
+   assert.equal((await json(res)).error,invalid?"invalid_token":"authentication_required");
+  }
+  await expect("/companion",403,{headers:{origin:"https://invalid.example"}});
+  await expect("/companion",405,{method:"POST",body:"{}"});
+  await expect("/companion?target=other",404);
+  await expect("/companion/status",404);
+  const issuer=m.authorization_servers[0];
+  console.log("PASS companion diagnostic metadata, anonymous/malformed/wrong audience denial, exact routing and foreign origin rejection");
+  console.log("Reviewed public issuer: "+issuer);
+ }
  console.log("Hosted unauthenticated boundary passed; live consent revocation and authenticated cross-account checks remain separate.");
 }catch(error){
  console.error("Hosted smoke failed: "+error.message);
