@@ -5,9 +5,9 @@ const reviewed={nexus_search:{query:120},nexus_inspect:{id:700},nexus_connection
 const allowed=new Set(NEXUS_NAMES);
 const hints=Object.freeze({readOnlyHint:true,destructiveHint:false,openWorldHint:false});
 export const ATLAS_NAMES=Object.freeze(["atlas_search","atlas_inspect"]);
-export function createCatalog(nexus=null,{transport="stdio",atlas=null}={}){
+export function createCatalog(nexus=null,{transport="stdio",atlas=null,allowHostedAtlas=false}={}){
  if(!["stdio","streamable-http"].includes(transport))throw Error("Unknown MCP transport");
- if(atlas&&(transport!=="stdio"||typeof atlas.search!=="function"||typeof atlas.inspect!=="function"))throw Error("Atlas private stdio projection only");
+ if(atlas&&((transport!=="stdio"&&allowHostedAtlas!==true)||typeof atlas.search!=="function"||typeof atlas.inspect!=="function"))throw Error("Atlas private stdio projection only unless explicitly enabled for protected HTTP");
  const entries=new Map();
  entries.set("smi_diagnostic",{
   description:"Return the development MCP server status. Does not contact a browser or other application.",
