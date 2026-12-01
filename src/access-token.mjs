@@ -30,7 +30,15 @@ export function createAccessTokenVerifier({issuer,audience,clientIds,scope,keyRe
     currentDate:new Date(timestamp),clockTolerance:0
    });
    stage="token_policy";
-   if(h.alg!=="RS256"||!opaque(p.sub)||!opaque(p.jti)||!allowed.has(p.client_id)||!(p.aud===audience||(Array.isArray(p.aud)&&p.aud.length===1&&p.aud[0]===audience))||!Number.isSafeInteger(p.iat)||!Number.isSafeInteger(p.exp)||p.iat>seconds||p.exp<=p.iat||p.exp-p.iat>maxLifetimeSeconds||typeof p.scope!=="string"||p.scope.length>4096||!p.scope.split(" ").includes(scope))throw denied();
+   if(h.alg!=="RS256"||!opaque(p.sub)||!opaque(p.jti))throw denied();
+   stage="client_policy";
+   if(!allowed.has(p.client_id))throw denied();
+   stage="audience_policy";
+   if(!(p.aud===audience||(Array.isArray(p.aud)&&p.aud.length===1&&p.aud[0]===audience)))throw denied();
+   stage="lifetime_policy";
+   if(!Number.isSafeInteger(p.iat)||!Number.isSafeInteger(p.exp)||p.iat>seconds||p.exp<=p.iat||p.exp-p.iat>maxLifetimeSeconds)throw denied();
+   stage="scope_policy";
+   if(typeof p.scope!=="string"||p.scope.length>4096||!p.scope.split(" ").includes(scope))throw denied();
    // This is a bearer-token profile, not a DPoP verifier. Never downgrade a
    // sender-constrained token to bearer. Companion possession proof is separate.
    if(p.cnf!==undefined){stage="sender_constraint";throw denied();}
