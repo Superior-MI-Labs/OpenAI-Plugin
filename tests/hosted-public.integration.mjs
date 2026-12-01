@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {generateKeyPair,SignJWT,exportJWK,createLocalJWKSet} from "jose";
+import {loadHostedPublic,pins} from "../src/hosted-public.mjs";
+import {createProtectedHttp} from "../src/protected-http.mjs";
+import {createHostedHttp} from "../src/loopback-http.mjs";
+import {createWorkosVerifier} from "../src/workos-verifier.mjs";
+import {ATLAS_NAMES,NEXUS_NAMES} from "../src/catalog.mjs";
+test("Prepared public sources over authenticated hosted HTTP, with consent and tenant denial",{timeout:60000},async t=>{
+ const {atlas,nexus}=await loadHostedPublic();
+ const issuer="https://identity.example.test",resource="https://gateway-example.onrender.com/mcp";
+ const pair=await generateKeyPair("RS256",{extractable:true});
+ const keyResolver=createLocalJWKSet({keys:[{...await exportJWK(pair.publicKey),kid:"fixture",alg:"RS256"}]});
+ const iat=Math.floor(Date.now()/1000);
+ const claims={iss:issuer,aud:resource,sub:"user_test",client_id:"https://chatgpt.com/oauth/client.json",sid:"consent_test",jti:"token_test",scope:"openid",iat,exp:iat+300};
+ const signed=patch=>new SignJWT({...claims,...patch}).setProtectedHeader({alg:"RS256",kid:"fixture"}).sign(pair.privateKey);
+ let active=true,checks=0;
+ const verify=createWorkosVerifier({issuer,audience:resource,clientIds:[claims.client_id],subjects:[claims.sub],introspectionClientId:"fixture",introspectionClientSecret:"fixture-secret",keyResolver,fetchImpl:async()=>{checks++;return Response.json({...claims,active,token_type:"access_token"})}});
+ const handle=createProtectedHttp({resource,issuer,scope:"openid",verify,nexus,atlas,allowHostedAtlas:true});
+ const host=createHostedHttp({resource,handle}),address=await host.listen(0);
+ t.after(()=>host.close());
+ const url="http://127.0.0.1:"+address.port+"/mcp";
+ const credential=await signed({});
+ let id=0;
+ const send=(method,params={},token=credential)=>fetch(url,{method:"POST",headers:{accept:"application/json, text/event-stream","content-type":"application/json","mcp-protocol-version":"2025-11-25",...(token?{authorization:"Bearer "+token}:{})},body:JSON.stringify({jsonrpc:"2.0",id:++id,method,params})});
+ const call=async(name,args)=>{const response=await send("tools/call",{name,arguments:args});assert.equal(response.status,200);const body=await response.json();assert.ok(!body.error&&!body.result.isError);return body.result.structuredContent};
+ assert.equal((await send("tools/list",{},"")).status,401);
+ for(const patch of [{sub:"other-user"},{client_id:"other-client"},{aud:"https://other.example.test/mcp"},{scope:"profile"}])assert.equal((await send("tools/list",{},await signed(patch))).status,401);
+ assert.equal(checks,0);
+ const list=await (await send("tools/list")).json();
+ assert.deepEqual(list.result.tools.map(x=>x.name),["smi_diagnostic",...NEXUS_NAMES,...ATLAS_NAMES]);
+ const diag=await call("smi_diagnostic",{});assert.equal(diag.transport,"streamable-http");assert.equal(diag.atlasPublicCatalog,true);assert.equal(diag.nexusPublicCatalog,true);assert.equal(diag.browserBridge,"not-connected");
+ const hits=await call("atlas_search",{query:"mana"});assert.deepEqual(hits,await atlas.search("mana"));assert.equal(hits.catalog_sha256,pins.atlas.catalogSha256);assert.ok(hits.items.length);
+ const ref=hits.items[0].ref;assert.deepEqual(await call("atlas_inspect",ref),await atlas.inspect(ref));
+ const research=await call("nexus_search",{query:"URRT"});assert.deepEqual(research,await nexus.execute("nexus_search",{query:"URRT"}));assert.ok(research.items.length);
+ const rid=research.items[0].id;
+ for(const [name,args] of [["nexus_inspect",{id:rid}],["nexus_connections",{id:rid}],["nexus_compare",{left:rid,right:rid}]])assert.deepEqual(await call(name,args),await nexus.execute(name,args));
+ for(const [name,args] of [["atlas_inspect",{...ref,archive_sha256:"0".repeat(64)}],["atlas_search",{query:"mana",url:"https://example.test"}],["browser_echo",{text:"test"}],["invoke",{name:"shell"}]]){
+  const response=await send("tools/call",{name,arguments:args});const body=await response.json();assert.ok(body.error||body.result.isError);
+ }
+ active=false;assert.equal((await send("tools/list")).status,401);assert.equal((await send("tools/call",{name:"atlas_search",arguments:{query:"mana"}})).status,401);
+});
