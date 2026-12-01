@@ -7,8 +7,12 @@ duplicated index. Compatibility and relationships remain separately reviewed
 future projections. The existing Nexus surface and hosted diagnostic remain
 unchanged; there is no cloud or browser capability expansion.
 
-Pinned qualified Atlas source: acbbf9c247e87cd0060840fff3b9679ee1059c50 (PR #72,
-qualification 46556849433). Use a reviewed trusted checkout. For a private
+Atlas source for cross-repository qualification: ef07973cd3f2a3528c03d476e13fe921ca7953a2
+(PR #73, CommonJS host boundary correction, qualification pending). It is
+based on qualified PR #72, merged at acbbf9c247e87cd0060840fff3b9679ee1059c50
+(qualification 46556849433). Do not enable the projection until both the Atlas
+fix and this Plugin candidate are fully qualified and reviewed. Use a reviewed
+trusted checkout. For a private
 operator-controlled development server, download the official public catalog
 and obtain its exact digest independently from the successful Atlas production
 retention/verification run. Set these host environment variables:
