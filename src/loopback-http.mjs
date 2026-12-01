@@ -2,10 +2,11 @@
 // termination proxy. Neither binding mode establishes caller identity.
 import {createServer} from "node:http";
 const LIMIT=65536,MAX_CONNECTIONS=16,TIMEOUT=5000;
-function createHttpAdapter({resource,handle},hosted){
+function createHttpAdapter({resource,handle,companionEnabled=false},hosted){
  const canonical=new URL(resource);
  if(canonical.protocol!=="https:"||canonical.pathname!=="/mcp"||canonical.username||canonical.password||canonical.search||canonical.hash||typeof handle!=="function")throw Error("Invalid resource configuration");
  const routes=new Set(["/mcp","/.well-known/oauth-protected-resource/mcp","/.well-known/oauth-protected-resource"]);
+ if(hosted&&companionEnabled===true){routes.add("/companion");routes.add("/.well-known/oauth-protected-resource/companion");}
  function send(res,status,body){
   if(res.destroyed||res.headersSent)return;
   res.writeHead(status,{"content-type":"application/json","cache-control":"no-store","connection":"close"});
