@@ -3,7 +3,7 @@
 The first two Atlas MCP tools are deliberately narrow: `atlas_search` accepts
 one query and returns up to 12 results; `atlas_inspect` accepts exact
 kind/id/archive_sha256 fields. Both call the owning Atlas adapter, not a
-duplicated index. The semantic projection candidate adds three individually reviewed operations:
+duplicated index. The semantic projection adds three individually reviewed operations:
 `atlas_compatibility` (exact subject, four matches per group),
 `atlas_compatible_targets` (exact concept offer plus target kind, twelve per group),
 and `atlas_relationships` (exact focus, depth two, twelve nodes). All delegate
@@ -14,8 +14,7 @@ operation name or paths. No browser or private workspace capability.
 Atlas source for cross-repository qualification: ef07973cd3f2a3528c03d476e13fe921ca7953a2
 (PR #73, qualified CI 46563740364, merged efa7b00ae8d9d6fc1bde999f09ee08e6ef3819c2).
 Initial search/inspect projection qualified and merged; actual hosted calls
-verified after PR #17 deployment. New semantic projections require their
-own full qualification before deployment. Use a reviewed
+verified after PR #17 deployment. All five projections passed live hosted qualification at PR #18; see [hosted evidence](HOSTED-PUBLIC.md). Future changes require their own full qualification before deployment. Use a reviewed
 trusted checkout. For a private
 operator-controlled development server, download the official public catalog
 and obtain its exact digest independently from the successful Atlas production
@@ -37,7 +36,7 @@ service uses the same reviewed projections, subject to its separate deployment
 and per-request authorization gates. Once
 qualified and explicitly enabled in the user's existing private tunnel
 configuration, restart the MCP subprocess and refresh/rescan the plugin tool
-metadata; then verify the two named tools are actually available. Do not claim
+metadata; then verify the reviewed tools are actually available. Do not claim
 ChatGPT exposure before a real invocation. No public plugin submission or changes to device pairing are included.
 
 Qualification uses a pinned Atlas source checkout, its actual built public

@@ -1,6 +1,6 @@
 # Architecture decision 001 — reviewed tools over shared capabilities
 
-Status: initial development proposal, 2026-11-30.
+Status: local architecture boundary, aligned to organization [ADR 001](https://github.com/Superior-MI-Labs/.github/blob/main/docs/architecture/ADR-001-platform-capabilities.md) and [platform release program](https://github.com/Superior-MI-Labs/.github/blob/main/docs/architecture/PLATFORM-RELEASE-PROGRAM.md). The organization program owns milestone order; this document describes plugin-specific boundaries.
 
 ## Ownership
 - Application: canonical resource state, domain commands, input/output validation.
@@ -17,13 +17,9 @@ Production: public HTTPS Streamable HTTP MCP endpoint, [OAuth 2.1](https://devel
 
 [Connect/test](https://developers.openai.com/plugins/deploy/connect-chatgpt) · [Package](https://developers.openai.com/plugins/build/plugins) · [Submit](https://developers.openai.com/plugins/deploy/submission). Private connection, packaging, review, approval and publication are distinct. Public submission requires reachable HTTPS endpoint, domain verification, verified developer, support/privacy material and evaluation; local-only publication has separate eligibility. Confirm product/workspace access, not assumed from plan.
 
-## Phases
-0. Local MCP diagnostic, Nexus public-only registry reuse and negative tests; no bridge claims.
-1. Agree on Bridge transport contract, register a local adapter and qualify actual echo with approval, link, unlink, reconnect and cancellation. No real data.
-2. Authenticate user and installation, authorize every operation on both gateway and bridge; qualify replay, tenant isolation, expiration and revocation.
-3. Secure Tunnel private ChatGPT test with evidence. Package a private plugin after endpoint and tool metadata qualify.
-4. Public Nexus and Atlas catalog research, reviewed resource tools, optional UI and user-visible provenance; public HTTPS and submission review.
-5. Individually reviewed application operations, preview/approval for changes, narrowly scoped browser and native capabilities. No unrestricted shell, browser scripting or hidden uploads.
+## Current milestones
+
+P0: exact cross-repository pins and truthful release evidence. P1: owner-native public contract parity with actual Atlas and Nexus consumers. P2: isolate provider-neutral gateway and resolution interfaces without a new service or duplicated domain handlers. P3a/P3b: independently verified account/device enrollment and live paired echo, with extension-local grants. P4: approved Worlds proposal exchange. P5: release hardening and distribution. See the organization release program for full gates; hosted public read tools are already staging-qualified independently of the bridge.
 
 ## Ecosystem possibilities (not implemented)
 Nexus: compare public theories, inspect evidence and relationships, later propose local notes for review.

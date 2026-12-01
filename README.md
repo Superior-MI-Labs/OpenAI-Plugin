@@ -2,41 +2,34 @@
 
 **One conversation. Connected tools. User-controlled access.**
 
-[Project website](https://superior-mi-labs.github.io/OpenAI-Plugin/) · [Architecture](docs/ARCHITECTURE.md) · [Bridge coordination](docs/BRIDGE.md) · [Private ChatGPT testing](docs/PRIVATE-TEST.md) · [Security](SECURITY.md)
+[Project website](https://superior-mi-labs.github.io/OpenAI-Plugin/) · [Architecture](docs/ARCHITECTURE.md) · [Hosted staging](docs/HOSTED-PUBLIC.md) · [Bridge coordination](docs/BRIDGE.md) · [Security](SECURITY.md) · [Platform release program](https://github.com/Superior-MI-Labs/.github/blob/main/docs/architecture/PLATFORM-RELEASE-PROGRAM.md)
 
-Independent development project by Superior MI Labs; not endorsed, approved or published by OpenAI. Private development plugin verified; not a public release.
+Independent development project by Superior MI Labs; not endorsed, approved or published by OpenAI.
 
-The MCP boundary exposes a reviewed set of tools, while applications own their data, execution and authorization. The live private pilot uses local stdio through Secure MCP Tunnel: a harmless diagnostic and optional public-only Nexus research commands. Browser pairing, live OAuth, protected remote endpoints, browser actions and native access are not enabled.
+## Current qualified scope
+
+The authenticated hosted Streamable HTTP staging service exposes ten fixed, reviewed tools: diagnostic, four Nexus public research operations and five Visual Atlas public catalog operations. PR #18 was deployed and all ten were qualified through actual ChatGPT invocations after tool metadata refresh; see [hosted evidence](docs/HOSTED-PUBLIC.md). Public catalog access does not require the Browser Extension or a personal tunnel. This is a single-operator staging integration, not a public multi-user release.
+
+The browser bridge is disconnected. The existing transport-independent gateway/admission/ticket modules and pinned companion tests qualify synthetic sessions, not real device authentication, enrollment, pairing or remote browser operations. No private application data, browser actions, native access or generic executor is exposed.
 
 ## Development
+
 Node 22+.
+
 ```sh
 npm ci --ignore-scripts
+npm run audit
+npm run check
 npm test
 npm start
 ```
-The last command starts an MCP stdio server, not a web server. Configure an MCP client or Inspector to launch the trusted Node executable and absolute path to src/server.mjs.
 
-To enable Nexus, obtain a trusted reviewed checkout of [Backyard-Theorists](https://github.com/Superior-MI-Labs/Backyard-Theorists), build its public catalog using its own documented pipeline, then set SMI_NEXUS_ROOT to its absolute path in the server process environment. Never set it from tool arguments. The server imports the existing public command registry; no duplicate index or graph. Restart to update the catalog. No private workspace or browser data is accessed. Without the configuration only the diagnostic is available.
+The last command starts a local stdio MCP server, not a web server. The optional [private tunnel runbook](docs/PRIVATE-TEST.md) remains a developer-only historical/test route. GitHub Pages is documentation, not an MCP endpoint.
 
-Optional Atlas public search/inspect projection for private stdio: see [Atlas integration review](docs/ATLAS-PUBLIC.md). It requires trusted source, exact catalog bytes and independently verified digest; hosted exposure and browser access remain disabled.
+For local public Nexus tools, obtain a trusted reviewed checkout of [Nexus (Backyard-Theorists)](https://github.com/Superior-MI-Labs/Backyard-Theorists), build its catalog using its documented pipeline and set SMI_NEXUS_ROOT to the absolute checkout path in the server process environment. For Atlas, follow [Atlas public tools](docs/ATLAS-PUBLIC.md) using trusted source and independently verified catalog digest. Never accept source paths or expected digests from tool arguments. Restart to update the catalog.
 
-GitHub Pages is documentation only, not an MCP endpoint. See the architecture for deployment gates.
+Hosted staging uses the existing protected HTTP adapter, WorkOS token verification/introspection and a build-local pinned public bundle. See [hosted staging](docs/HOSTED-PUBLIC.md) for configuration and refresh; missing required authorization/catalog configuration fails closed. Do not provision new services or expand grants for routine qualification.
 
-CI also builds a pinned reviewed Nexus checkout and exercises the real public command registry. A changed tool name or argument identity/bound requires explicit review before exposure.
+## Agent continuation
 
-For a private ChatGPT trial, follow [the Secure MCP Tunnel runbook](docs/PRIVATE-TEST.md). The public-data-only launcher strips inherited environment credentials before loading the MCP server. This is a developer test route, not a public plugin installation. Browser operations remain unavailable.
-
-The proposed [gateway echo session contract](docs/GATEWAY-PILOT.md) has a transport-independent reference implementation and lifecycle tests. It is not connected to the MCP server or a real extension; no network authentication or local permission grant is implemented.
-
-Gateway admission now enforces exclusive live installation leases and exact verified-binding agreement; credential verification and device pairing remain future integration gates.
-
-Cross-repository qualification imports the real companion session from a reviewed pinned Browser-Extension revision. The test uses a simulated channel and SDK, not a live authenticated browser connection.
-
-The production identity ADR and internal one-use connection ticket ledger define the next security boundary. Ticket handling is qualified without network access; real OAuth, device proof, pairing and WSS admission are still pending. Cross-repository tests now pin the merged v0.3.6 extension companion.
-
-The OAuth resource-server verification pilot uses signed RFC 9068 JWT fixtures and requires a trusted active-session callback. It is not connected to a live identity provider and does not establish device proof or pairing.
-
-The first private ChatGPT diagnostic invocation succeeded on 2026-11-30 through the official Secure MCP Tunnel. The initial diagnostic-only test was followed by live Nexus search, inspect, connections, compare and an unavailable-resource denial; the browser bridge remains disabled. This is not a public plugin release. High-severity runtime dependency advisories now block qualification; see the private testing guide for the operator update procedure.
-
-The protected HTTP reference handler uses the same catalog and MCP SDK registrations as stdio, with per-request OAuth verification and protected-resource metadata. It has no listening socket or live identity provider. The live private tunnel remains unchanged.
+Follow the [organization release program](https://github.com/Superior-MI-Labs/.github/blob/main/docs/architecture/PLATFORM-RELEASE-PROGRAM.md) and [coordination issue #2](https://github.com/Superior-MI-Labs/.github/issues/2), then the [local coordination issue](https://github.com/Superior-MI-Labs/OpenAI-Plugin/issues/2). The plugin is a thin AI-specific projection over application-owned capabilities; the hosted gateway owns account/device transport only. Preserve the local Bridge Core as grant/routing authority. P0: reconcile exact qualification pins and release docs; P1: prove shared resource/relationship contracts using real Atlas and Nexus consumers; P2: isolate provider-neutral gateway interfaces only where evidence supports it; P3: live account/device proof, pairing and transport. Do not infer a public release or a live local bridge from successful fixture tests.

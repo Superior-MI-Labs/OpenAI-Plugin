@@ -5,11 +5,16 @@ verified through actual ChatGPT calls after Render deployment
 `dep-dc73n7c9v7es73a9k8p0` at `e7e206bb1e53205a2e2604d3f220c009fd5828e8`.
 The stale Atlas archive digest was rejected. The existing free service now
 operates without the development tunnel; browser access remains disconnected.
-The semantic tool candidate adds authored compatibility, reverse offer lookup
-and bounded relationship discovery, with separate real hosted HTTP parity tests.
-Do not treat this candidate as live before qualification, deployment and tool
-metadata refresh.
-The existing Render service and verified OAuth resource remain the deployment target. This candidate adds an explicitly enabled, read-only public catalog mode. It is not a new gateway, user authorization model, or private browser transport.
+PR #18 at `b8cc763f96b9e652295023ccdca808e6a0467ebd` was deployed as
+`dep-dc73stivcj2c73coq890`. After tool metadata refresh, actual hosted
+compatibility, reverse offer lookup and bounded relationship calls passed:
+Royal Forge mana fill, ten compatible resource fills and seasonal fern
+relationships (including all four variants). Invalid archive references and
+invalid offer were rejected. See the [live qualification record](https://github.com/Superior-MI-Labs/.github/issues/2#issuecomment-7299940181).
+Ten reviewed tools are callable; catalog digest is
+`a85c74b3a22a4c435c9362e184c3bf8b71524a05b87d7bda639af158a205cb07`.
+This evidence is for the deployed revision, not later changes.
+The existing Render service and verified OAuth resource remain the deployment target. This staging mode provides an explicitly enabled, read-only public catalog mode. It is not a new gateway, user authorization model, or private browser transport.
 
 Build command: `npm ci --ignore-scripts && npm run audit && npm run prepare:hosted-public`
 Start command: `npm run start:hosted`
