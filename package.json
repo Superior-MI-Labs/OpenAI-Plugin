@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node src/server.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check src/server.mjs && node --check src/catalog.mjs && node --check src/nexus.mjs && node --check src/atlas.mjs && node --check src/bridge-session.mjs && node --check src/admission.mjs && node --check src/connection-tickets.mjs && node --check src/access-token.mjs && node --check src/mcp-server.mjs && node --check src/protected-http.mjs && node --check src/workos-verifier.mjs && node --check src/loopback-http.mjs && node --check src/start-protected.mjs && node --check src/hosted-config.mjs && node --check src/start-hosted.mjs && node --check src/hosted-public.mjs && node --check scripts/prepare-hosted-public.mjs",
+    "check": "node --check src/server.mjs && node --check src/catalog.mjs && node --check src/nexus.mjs && node --check src/atlas.mjs && node --check src/bridge-session.mjs && node --check src/admission.mjs && node --check src/gateway-pilot.mjs && node --check src/connection-tickets.mjs && node --check src/access-token.mjs && node --check src/mcp-server.mjs && node --check src/protected-http.mjs && node --check src/workos-verifier.mjs && node --check src/loopback-http.mjs && node --check src/start-protected.mjs && node --check src/hosted-config.mjs && node --check src/start-hosted.mjs && node --check src/hosted-public.mjs && node --check scripts/prepare-hosted-public.mjs",
     "audit": "npm audit --omit=dev --audit-level=high",
     "start:protected": "node src/start-protected.mjs",
     "start:hosted": "node src/start-hosted.mjs",
