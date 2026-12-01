@@ -7,17 +7,20 @@ export function createStagingIdentityVerifiers({origin,issuer,introspectionClien
  if(companionClientId!==undefined&&(typeof companionClientId!=="string"||!/^client_[A-Za-z0-9]{1,128}$/.test(companionClientId)||companionClientId===introspectionClientId))throw Error("Invalid separate public companion client");
  const shared={issuer,introspectionClientId,introspectionClientSecret,subjects,keyResolver,fetchImpl,now};
  const mcpAudience=origin+"/mcp",companionAudience=origin+"/companion";
- const verifyMcp=createWorkosVerifier({...shared,audience:mcpAudience,clientIds:[MCP_CLIENT]});
- const verifyCompanion=companionClientId===undefined?null:createWorkosVerifier({...shared,audience:companionAudience,clientIds:[companionClientId]});
+ // Weak provenance markers do not retain tokens or authorize later calls.
+ const mcpResults=new WeakSet(),companionResults=new WeakSet();
+ function mark(verify,results){return async token=>{const identity=await verify(token);results.add(identity);return identity;}}
+ const verifyMcp=mark(createWorkosVerifier({...shared,audience:mcpAudience,clientIds:[MCP_CLIENT]}),mcpResults);
+ const verifyCompanion=companionClientId===undefined?null:mark(createWorkosVerifier({...shared,audience:companionAudience,clientIds:[companionClientId]}),companionResults);
  // Inputs must be outputs of the two independent verifiers above, checked
  // again for expiry. Matching account identity is not membership or pairing
  // authorization. A separate installation proof/grant is still mandatory.
  function sameAccount(mcp,companion){
-  return !!verifyCompanion&&!!mcp&&!!companion&&
+  return !!verifyCompanion&&mcpResults.has(mcp)&&companionResults.has(companion)&&
    mcp.issuer===issuer&&companion.issuer===issuer&&
    mcp.audience===mcpAudience&&companion.audience===companionAudience&&
    mcp.clientId===MCP_CLIENT&&companion.clientId===companionClientId&&
-   mcp.subject===companion.subject&&subjects.includes(mcp.subject)&&
+   mcp.subject===companion.subject&&
    mcp.organization===companion.organization&&
    mcp.scope==="openid"&&companion.scope==="openid"&&
    Number.isSafeInteger(mcp.expiresAt)&&Number.isSafeInteger(companion.expiresAt)&&
