@@ -15,9 +15,9 @@ test("Pinned real Atlas source and catalog over actual private MCP stdio", {time
  // the independently verified Pages retention digest instead.
  const expectedCatalogSha256=createHash("sha256").update(bytes).digest("hex");
  const config={root,catalogPath,expectedCatalogSha256};
- const {createPublicCatalog}=await import(pathToFileURL(join(root,"tools/public-catalog.cjs")).href);
+ const {default:{createPublicCatalog}}=await import(pathToFileURL(join(root,"tools/public-catalog.cjs")).href);
  const canonical=createPublicCatalog(bytes,{expectedCatalogSha256});
- const {createFixture}=await import(pathToFileURL(join(root,"tools/public-catalog-fixture.cjs")).href);
+ const {default:{createFixture}}=await import(pathToFileURL(join(root,"tools/public-catalog-fixture.cjs")).href);
  const evidence=createFixture(bytes,expectedCatalogSha256);
  const loaded=await loadAtlas(config);
  assert.equal(await loadAtlas({}),null);
