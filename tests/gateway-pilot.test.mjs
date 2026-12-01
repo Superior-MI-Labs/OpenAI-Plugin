@@ -50,11 +50,11 @@ test("exact revocation clears pending admission and active call without a second
  assert.equal(x.closed(),1);assert.equal(gateway.pendingCount(),0);assert.equal(gateway.activeCount(),0);
 });
 test("shutdown permanently closes both stores before reentrant callbacks",t=>{
- const {gateway,binding}=fixture(t),b=binding(),other=binding({installation:"device-b"});let closed=0;
- attach(gateway,b,{disconnect(){closed++;assert.throws(()=>gateway.issue(other),{code:"unavailable"})}});
+ const {gateway,binding}=fixture(t),b=binding(),other=binding({installation:"device-b"});let closed=0,reentrantCode=null;
+ attach(gateway,b,{disconnect(){closed++;try{gateway.issue(other)}catch(e){reentrantCode=e.code}}});
  const ticket=gateway.issue(other).ticket;
  gateway.shutdown();gateway.shutdown();
- assert.equal(closed,1);assert.equal(gateway.pendingCount(),0);assert.equal(gateway.activeCount(),0);
+ assert.equal(closed,1);assert.equal(reentrantCode,"unavailable");assert.equal(gateway.pendingCount(),0);assert.equal(gateway.activeCount(),0);
  assert.throws(()=>gateway.connect({ticket,caller:other,companion:other,send(){},disconnect(){}}),{code:"unavailable"});
 });
 test("reentrant shutdown during offer does not leak reservation",t=>{
