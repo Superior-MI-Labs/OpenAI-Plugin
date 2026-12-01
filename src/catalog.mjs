@@ -4,12 +4,14 @@ export const NEXUS_NAMES=Object.freeze(["nexus_search","nexus_inspect","nexus_co
 const reviewed={nexus_search:{query:120},nexus_inspect:{id:700},nexus_connections:{id:700},nexus_compare:{left:700,right:700}};
 const allowed=new Set(NEXUS_NAMES);
 const hints=Object.freeze({readOnlyHint:true,destructiveHint:false,openWorldHint:false});
-export function createCatalog(nexus=null,{transport="stdio"}={}){
+export const ATLAS_NAMES=Object.freeze(["atlas_search","atlas_inspect"]);
+export function createCatalog(nexus=null,{transport="stdio",atlas=null}={}){
  if(!["stdio","streamable-http"].includes(transport))throw Error("Unknown MCP transport");
+ if(atlas&&(transport!=="stdio"||typeof atlas.search!=="function"||typeof atlas.inspect!=="function"))throw Error("Atlas private stdio projection only");
  const entries=new Map();
  entries.set("smi_diagnostic",{
   description:"Return the development MCP server status. Does not contact a browser or other application.",
-  properties:{},annotations:hints,run:()=>({status:"ok",transport,browserBridge:"not-connected",nexusPublicCatalog:nexus!==null})
+  properties:{},annotations:hints,run:()=>({status:"ok",transport,browserBridge:"not-connected",nexusPublicCatalog:nexus!==null,...(atlas?{atlasPublicCatalog:true}:{})})
  });
  if(nexus){
   const declared=nexus.tools();
@@ -23,6 +25,10 @@ export function createCatalog(nexus=null,{transport="stdio"}={}){
    for(const s of Object.values(p.properties))if(s.type!=="string"||!Number.isInteger(s.minLength)||!Number.isInteger(s.maxLength)||s.minLength<1||s.maxLength<s.minLength||s.maxLength>1000)throw Error("Nexus contract requires review");
    entries.set(t.name,{description:t.description,properties:structuredClone(p.properties),annotations:hints,run:args=>nexus.execute(t.name,args)});
   }
+ }
+ if(atlas){
+  entries.set("atlas_search",{description:"Search approved public Visual Atlas assets; returns up to 12 exact archive references from the loaded catalog. No browser or private collections.",properties:{query:{type:"string",minLength:1,maxLength:256}},annotations:hints,run:({query})=>atlas.search(query)});
+  entries.set("atlas_inspect",{description:"Inspect an exact public Atlas asset or concept reference. Supply kind, ID and archive SHA-256 from a public result.",properties:{kind:{type:"string",minLength:5,maxLength:7},id:{type:"string",minLength:1,maxLength:256},archive_sha256:{type:"string",minLength:64,maxLength:64}},annotations:hints,run:args=>atlas.inspect(args)});
  }
  return {
   list:()=>[...entries].map(([name,{description,properties,annotations}])=>({name,description,properties:structuredClone(properties),annotations:{...annotations}})),
