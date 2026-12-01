@@ -1,7 +1,7 @@
 // Hosted staging only. Bootstrap is intentionally closed: it establishes the
 // real HTTPS origin without exposing even diagnostic MCP tools.
 import {createProtectedHttp} from "./protected-http.mjs";
-import {createWorkosVerifier} from "./workos-verifier.mjs";
+import {createStagingIdentityVerifiers} from "./staging-identity.mjs";
 export function createHostedConfig(env,{publicCatalogs=null}={}){
  const origin=env.RENDER_EXTERNAL_URL;
  const u=new URL(origin);
@@ -17,7 +17,7 @@ export function createHostedConfig(env,{publicCatalogs=null}={}){
  if(publicEnabled&&(!enabled||!publicCatalogs?.atlas||!publicCatalogs?.nexus)||!publicEnabled&&publicCatalogs!==null)throw Error("Hosted public catalogs require explicit authenticated configuration");
  if(!enabled)return Object.freeze({resource,port,mode:"bootstrap",handle:async()=>Response.json({error:"staging_not_configured"},{status:503,headers:{"cache-control":"no-store"}})});
  const {SMI_WORKOS_ISSUER:issuer,SMI_WORKOS_CLIENT_ID:introspectionClientId,SMI_WORKOS_CLIENT_SECRET:introspectionClientSecret,SMI_WORKOS_SUBJECT:subject}=env;
- const verify=createWorkosVerifier({issuer,audience:resource,introspectionClientId,introspectionClientSecret,subjects:[subject],clientIds:["https://chatgpt.com/oauth/client.json"]});
+ const {verifyMcp:verify}=createStagingIdentityVerifiers({origin,issuer,introspectionClientId,introspectionClientSecret,subjects:[subject]});
  const handle=createProtectedHttp({resource,issuer,scope:"openid",verify,nexus:publicCatalogs?.nexus??null,atlas:publicCatalogs?.atlas??null,allowHostedAtlas:publicEnabled});
  return Object.freeze({resource,port,mode:publicEnabled?"public-catalogs":"diagnostic-only",handle});
 }

@@ -30,8 +30,8 @@ export function createAccessTokenVerifier({issuer,audience,clientIds,scope,keyRe
    // This is a bearer-token profile, not a DPoP verifier. Never downgrade a
    // sender-constrained token to bearer. Companion possession proof is separate.
    if(p.cnf!==undefined)throw denied();
-   if(workos&&(![undefined,"JWT","at+jwt"].includes(h.typ)||!opaque(p.sid)||!users.has(p.sub)||p.sub===p.client_id||p.sub_profile==="ai_agent"||p.act!==undefined))throw denied();
-   const identity=Object.freeze({issuer,subject:p.sub,clientId:p.client_id,tokenId:p.jti,scope,expiresAt:p.exp*1000,...(workos?{consentId:p.sid,issuedAt:p.iat}: {})});
+   if(workos&&(![undefined,"JWT","at+jwt"].includes(h.typ)||!opaque(p.sid)||!users.has(p.sub)||p.sub===p.client_id||p.sub_profile==="ai_agent"||p.act!==undefined||(p.org_id!==undefined&&!opaque(p.org_id))))throw denied();
+   const identity=Object.freeze({issuer,subject:p.sub,clientId:p.client_id,tokenId:p.jti,scope,expiresAt:p.exp*1000,...(workos?{audience,consentId:p.sid,issuedAt:p.iat,...(p.org_id===undefined?{}:{organization:p.org_id})}: {})});
    // The trusted callback must check authoritative session/revocation state.
    // No success on exception, missing response, or token expiry during lookup.
    if(await isActive(identity,token)!==true||now()>=identity.expiresAt)throw denied();
