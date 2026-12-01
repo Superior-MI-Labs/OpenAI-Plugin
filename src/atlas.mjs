@@ -18,7 +18,7 @@ export async function loadAtlas({root,catalogPath,expectedCatalogSha256}={}){
  if(!root&&!catalogPath&&!expectedCatalogSha256)return null;
  if(typeof root!=="string"||!isAbsolute(root)||typeof catalogPath!=="string"||!isAbsolute(catalogPath)||typeof expectedCatalogSha256!=="string"||!/^[a-f0-9]{64}$/.test(expectedCatalogSha256))throw Error("Configure exact Atlas source, catalog and SHA-256");
  const bytes=readBounded(catalogPath);
- const {createPublicCatalog,CONTRACT}=await import(pathToFileURL(join(realpathSync(root),"tools/public-catalog.cjs")).href);
+ const {default:{createPublicCatalog,CONTRACT}}=await import(pathToFileURL(join(realpathSync(root),"tools/public-catalog.cjs")).href);
  if(CONTRACT!=="smi-public-catalog-tools/1"||typeof createPublicCatalog!=="function")throw Error("Atlas contract requires review");
  const api=createPublicCatalog(bytes,{expectedCatalogSha256});
  if(api.catalog_sha256!==expectedCatalogSha256||typeof api.search!=="function"||typeof api.inspect!=="function")throw Error("Atlas admission failed");
