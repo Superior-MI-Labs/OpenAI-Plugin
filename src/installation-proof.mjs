@@ -7,7 +7,7 @@ import {calculateJwkThumbprint,compactVerify,importJWK} from "jose";
 const deny=()=>Object.assign(Error("Device proof denied"),{code:"denied"});
 const invalid=()=>Object.assign(Error("Invalid proof configuration"),{code:"invalid-config"});
 const fields=(x,keys)=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
-const b64=(value,bytes)=>typeof value==="string"&&/^[A-Za-z0-9_-]+$/.test(value)&&Buffer.from(value,"base64url").length===bytes&&Buffer.from(value,"base64url").toString("base64url")===value;
+const b64=(value,bytes)=>typeof value==="string"&&value.length===Math.ceil(bytes*4/3)&&/^[A-Za-z0-9_-]+$/.test(value)&&Buffer.from(value,"base64url").length===bytes&&Buffer.from(value,"base64url").toString("base64url")===value;
 const encode=x=>Buffer.from(JSON.stringify(x),"utf8").toString("base64url");
 export async function createInstallationProofChallenge({resource,purpose,publicJwk,authExpiresAt,ttlMs=30000,now=Date.now}={}){
  let endpoint;
