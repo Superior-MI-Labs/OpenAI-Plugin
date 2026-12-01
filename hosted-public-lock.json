@@ -1,0 +1,14 @@
+{
+  "schema": "smi-hosted-public-sources/1",
+  "atlas": {
+    "repository": "https://github.com/Superior-MI-Labs/Superior-MI-Icon-Atlas.git",
+    "commit": "efa7b00ae8d9d6fc1bde999f09ee08e6ef3819c2",
+    "catalogUrl": "https://superior-mi-labs.github.io/Superior-MI-Icon-Atlas/public-catalog.json",
+    "catalogSha256": "a85c74b3a22a4c435c9362e184c3bf8b71524a05b87d7bda639af158a205cb07",
+    "verifiedRun": 46561789369
+  },
+  "nexus": {
+    "repository": "https://github.com/Superior-MI-Labs/Backyard-Theorists.git",
+    "commit": "7db2c394be1eb952bab56445925f4cb464d64415"
+  }
+}

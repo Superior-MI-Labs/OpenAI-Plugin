@@ -30,12 +30,12 @@ async function readJson(request){
   return value;
  }finally{reader.releaseLock()}
 }
-export function createProtectedHttp({resource,issuer,scope,verify,nexus=null}={}){
+export function createProtectedHttp({resource,issuer,scope,verify,nexus=null,atlas=null,allowHostedAtlas=false}={}){
  const endpoint=safeUrl(resource);
  safeUrl(issuer); // OAuth issuer identifiers are exact strings, not normalized URLs.
  if(endpoint.pathname!=="/mcp"||typeof scope!=="string"||! /^[A-Za-z0-9:_-]{1,128}$/.test(scope)||typeof verify!=="function")throw Error("Invalid HTTP configuration");
  const metadata=new URL("/.well-known/oauth-protected-resource"+endpoint.pathname,endpoint);
- const catalog=createCatalog(nexus,{transport:"streamable-http"});
+ const catalog=createCatalog(nexus,{transport:"streamable-http",atlas,allowHostedAtlas});
  const challenge=(invalid=false)=>reply(401,{error:invalid?"invalid_token":"authentication_required"},{"www-authenticate":'Bearer resource_metadata="'+metadata.href+'"'+(invalid?', error="invalid_token"':"")});
  let active=0;
  return async function handle(request){

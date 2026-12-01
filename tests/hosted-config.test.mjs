@@ -29,3 +29,10 @@ test("configured staging advertises canonical OAuth resource, unauthenticated MC
  assert.deepEqual(await r.json(),{resource:config.resource,authorization_servers:["https://identity.example.test"],scopes_supported:["openid"],bearer_methods_supported:["header"]});
  assert.equal((await config.handle(new Request(config.resource))).status,401);
 });
+
+test("hosted public catalogs require explicit enabled authenticated configuration",()=>{
+ const auth={...env,SMI_HOSTED_AUTH:"enabled",SMI_WORKOS_ISSUER:"https://identity.example.test",SMI_WORKOS_CLIENT_ID:"client_fixture",SMI_WORKOS_CLIENT_SECRET:"fixture-secret",SMI_WORKOS_SUBJECT:"user_fixture"};
+ for(const patch of [{SMI_HOSTED_PUBLIC_CATALOGS:"enabled"},{SMI_HOSTED_PUBLIC_CATALOGS:"true"}])assert.throws(()=>createHostedConfig({...auth,...patch}));
+ assert.throws(()=>createHostedConfig({...env,SMI_HOSTED_PUBLIC_CATALOGS:"enabled"}));
+ assert.throws(()=>createHostedConfig(auth,{publicCatalogs:{atlas:{},nexus:{}}}));
+});

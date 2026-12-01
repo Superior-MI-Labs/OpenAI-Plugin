@@ -18,6 +18,10 @@ jobs:
       - run: npm run audit
       - run: npm run check
       - run: npm test
+      - name: Prepare pinned hosted public catalog bundle
+        run: npm run prepare:hosted-public
+      - name: Qualify actual authenticated hosted public MCP operations
+        run: node --test tests/hosted-public.integration.mjs
       - uses: actions/checkout@v4
         with:
           repository: Superior-MI-Labs/Backyard-Theorists
