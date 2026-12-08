@@ -13,7 +13,7 @@ const blobs={
 test("installed Platform gateway source matches reviewed pin and public exports",async()=>{
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const lock=JSON.parse(await readFile(new URL("../package-lock.json",import.meta.url),"utf8"));
- const pin="git+https://github.com/Superior-MI-Labs/Superior-MI-Platform.git#6609633c5af4535389b4d4b30891de6bec9469b5";
+ const pin="git+https://github.com/Superior-MI-Labs/Superior-MI-Platform.git#44583e6b6bc996e05b1484f11b047110cb3d1479";
  assert.equal(pkg.dependencies["@superior-mi/platform"],pin);
  assert.equal(lock.packages["node_modules/@superior-mi/platform"].resolved,pin);
  for(const [name,sha] of Object.entries(blobs)){

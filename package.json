@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.3.1",
-    "@superior-mi/platform": "git+https://github.com/Superior-MI-Labs/Superior-MI-Platform.git#6609633c5af4535389b4d4b30891de6bec9469b5",
+    "@superior-mi/platform": "git+https://github.com/Superior-MI-Labs/Superior-MI-Platform.git#44583e6b6bc996e05b1484f11b047110cb3d1479",
     "jose": "6.2.18",
     "zod": "4.6.7"
   }
