@@ -28,3 +28,7 @@ Atlas Worlds: plan brush recipes and preview terrain changes using its canonical
 Studio: inspect source/graph relationships and propose revision-guarded edits; native companion later.
 Interactive Tabletop: selected character state, rule explanations and reviewed encounter operations; existing rules authority remains canonical.
 Ollama: explicitly linked local provider only, with user consent and independent quota. Do not silently export private data or recurse into the same ChatGPT handoff.
+
+## Shared implementation ownership
+
+Provider-neutral gateway core is consumed from [Superior-MI-Platform](https://github.com/Superior-MI-Labs/Superior-MI-Platform) at the exact reviewed dependency pin. MCP, WorkOS verification and hosted routing remain here until separately qualified. The shared library is an echo pilot, not a live security service. No new grants or deployment topology changes.

@@ -33,3 +33,7 @@ Hosted staging uses the existing protected HTTP adapter, WorkOS token verificati
 ## Agent continuation
 
 Follow the [organization release program](https://github.com/Superior-MI-Labs/.github/blob/main/docs/architecture/PLATFORM-RELEASE-PROGRAM.md) and [coordination issue #2](https://github.com/Superior-MI-Labs/.github/issues/2), then the [local coordination issue](https://github.com/Superior-MI-Labs/OpenAI-Plugin/issues/2). The plugin is a thin AI-specific projection over application-owned capabilities; the hosted gateway owns account/device transport only. Preserve the local Bridge Core as grant/routing authority. P0: reconcile exact qualification pins and release docs; P1: prove shared resource/relationship contracts using real Atlas and Nexus consumers; P2: isolate provider-neutral gateway interfaces only where evidence supports it; P3: live account/device proof, pairing and transport. Do not infer a public release or a live local bridge from successful fixture tests.
+
+## Shared gateway dependency
+
+The provider-neutral echo pilot is consumed from the private [Superior MI Platform](https://github.com/Superior-MI-Labs/Superior-MI-Platform) package pinned to an exact commit in package.json and package-lock.json. npm ci installs it from the reviewed Git source; no registry publication or new hosted service. Platform owns the original unit suites; this repository checks installed source parity and actual companion integration. This migration does not enable live enrollment or transport.

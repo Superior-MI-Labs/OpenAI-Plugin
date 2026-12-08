@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {join,isAbsolute} from "node:path";
 import {pathToFileURL} from "node:url";
-import {createGatewayPilot} from "../src/gateway-pilot.mjs";
+import {createGatewayPilot} from "@superior-mi/platform/gateway/gateway-pilot";
 const root=process.env.SMI_EXTENSION_ROOT;
 assert.ok(root&&isAbsolute(root),"Set SMI_EXTENSION_ROOT to reviewed checkout");
 const {createEchoCompanion}=await import(pathToFileURL(join(root,"website/sdk/companion-session.js")).href);
