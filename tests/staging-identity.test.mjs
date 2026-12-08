@@ -64,3 +64,13 @@ test("MCP-only configuration stays independent of optional extension; invalid ro
  const m=await f.verifyMcp(await sign("mcp"));assert.equal(f.verifyCompanion,null);assert.equal(f.sameAccount(m,m),false);
  for(const opts of [{companionClientId:MCP_CLIENT},{companionClientId:"client_verifier"},{companionClientId:""},{origin:origin+"/mcp"}])assert.throws(()=>fixture(opts));
 });
+
+test("qualification observes only independently verified subjects and never changes authorization",async()=>{
+ const seen=[];const f=fixture({observeMcp:s=>seen.push(["mcp",s]),observeCompanion:s=>{seen.push(["companion",s]);throw Error("sink unavailable")}});
+ await assert.rejects(f.verifyMcp(await sign("companion")),{code:"denied"});
+ await assert.rejects(f.verifyCompanion(await sign("companion",{sub:"unknown"})),{code:"denied"});
+ assert.deepEqual(seen,[]);
+ const m=await f.verifyMcp(await sign("mcp")),c=await f.verifyCompanion(await sign("companion"));
+ assert.equal(f.sameAccount(m,c),true);assert.deepEqual(seen,[["mcp","user-a"],["companion","user-a"]]);
+ f.revoke();await assert.rejects(f.verifyMcp(await sign("mcp")),{code:"denied"});assert.equal(seen.length,2);
+});

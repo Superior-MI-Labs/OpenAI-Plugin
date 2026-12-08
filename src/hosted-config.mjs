@@ -1,9 +1,10 @@
+import {createQualificationObserver} from "@superior-mi/platform/identity/qualification";
 // Hosted staging only. Bootstrap is intentionally closed: it establishes the
 // real HTTPS origin without exposing even diagnostic MCP tools.
 import {createProtectedHttp} from "./protected-http.mjs";
 import {createStagingIdentityVerifiers} from "./staging-identity.mjs";
 import {createCompanionDiagnostic} from "./companion-diagnostic.mjs";
-export function createHostedConfig(env,{publicCatalogs=null,diagnosticLog=()=>{}}={}){
+export function createHostedConfig(env,{publicCatalogs=null,diagnosticLog=()=>{},qualificationLog=()=>{}}={}){
  const origin=env.RENDER_EXTERNAL_URL;
  const u=new URL(origin);
  if(u.protocol!=="https:"||u.origin!==origin||!u.hostname.endsWith(".onrender.com")||u.port)throw Error("Invalid Render external origin");
@@ -24,7 +25,8 @@ export function createHostedConfig(env,{publicCatalogs=null,diagnosticLog=()=>{}
  // Companion-only bounded operator telemetry: finite codes, never token or claim values.
  let windowStart=0,count=0;
  const reportCompanion=stage=>{const at=Date.now();if(at-windowStart>=60000){windowStart=at;count=0;}if(count++<60)diagnosticLog(stage);};
- const {verifyMcp:verify,verifyCompanion}=createStagingIdentityVerifiers({origin,issuer,introspectionClientId,introspectionClientSecret,subjects:[subject],...(companionEnabled?{companionClientId:env.SMI_COMPANION_CLIENT_ID,reportCompanion}:{})});
+ const qualification={staging:origin==="https://openai-plugin.onrender.com",run:env.SMI_IDENTITY_QUALIFICATION_RUN,expiresAt:env.SMI_IDENTITY_QUALIFICATION_EXPIRES_AT,expectedSubject:subject,emit:qualificationLog};
+ const {verifyMcp:verify,verifyCompanion}=createStagingIdentityVerifiers({origin,issuer,introspectionClientId,introspectionClientSecret,subjects:[subject],observeMcp:createQualificationObserver({...qualification,channel:"mcp"}),observeCompanion:createQualificationObserver({...qualification,channel:"companion"}),...(companionEnabled?{companionClientId:env.SMI_COMPANION_CLIENT_ID,reportCompanion}:{})});
  const mcp=createProtectedHttp({resource,issuer,scope:"openid",verify,nexus:publicCatalogs?.nexus??null,atlas:publicCatalogs?.atlas??null,allowHostedAtlas:publicEnabled});
  const companion=companionEnabled?createCompanionDiagnostic({origin,issuer,clientId:env.SMI_COMPANION_CLIENT_ID,extensionId:env.SMI_COMPANION_EXTENSION_ID,verify:verifyCompanion,report:reportCompanion}):null;
  const handle=request=>companion&&["/companion","/.well-known/oauth-protected-resource/companion"].includes(new URL(request.url).pathname)?companion(request):mcp(request);
