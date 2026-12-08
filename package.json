@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node src/server.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check src/server.mjs && node --check src/catalog.mjs && node --check src/nexus.mjs && node --check src/atlas.mjs && node --check src/access-token.mjs && node --check src/mcp-server.mjs && node --check src/protected-http.mjs && node --check src/workos-verifier.mjs && node --check src/staging-identity.mjs && node --check src/companion-diagnostic.mjs && node --check src/installation-proof.mjs && node --check src/loopback-http.mjs && node --check src/start-protected.mjs && node --check src/hosted-config.mjs && node --check src/start-hosted.mjs && node --check src/hosted-public.mjs && node --check scripts/prepare-hosted-public.mjs",
+    "check": "node --check src/server.mjs && node --check src/catalog.mjs && node --check src/nexus.mjs && node --check src/atlas.mjs && node --check src/access-token.mjs && node --check src/mcp-server.mjs && node --check src/protected-http.mjs && node --check src/workos-verifier.mjs && node --check src/staging-identity.mjs && node --check src/companion-diagnostic.mjs && node --check src/loopback-http.mjs && node --check src/start-protected.mjs && node --check src/hosted-config.mjs && node --check src/start-hosted.mjs && node --check src/hosted-public.mjs && node --check scripts/prepare-hosted-public.mjs",
     "audit": "npm audit --omit=dev --audit-level=high",
     "start:protected": "node src/start-protected.mjs",
     "start:hosted": "node src/start-hosted.mjs",
@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.3.1",
-    "@superior-mi/platform": "git+https://github.com/Superior-MI-Labs/Superior-MI-Platform.git#44583e6b6bc996e05b1484f11b047110cb3d1479",
+    "@superior-mi/platform": "git+https://github.com/Superior-MI-Labs/Superior-MI-Platform.git#5a85ae750d2025f9d3f6fd2675ec129d3ecc91e8",
     "jose": "6.2.18",
     "zod": "4.6.7"
   }
